@@ -48,6 +48,16 @@ test('one canvas stays while the page changes', async ({ page }) => {
   await expect(page.locator('.stage canvas[data-first]')).toHaveCount(1)
 })
 
+test('a computer without a graphics card keeps the still pictures and never loads the 3D code', async ({ page }) => {
+  const asked: string[] = []
+  page.on('request', (request) => asked.push(new URL(request.url()).pathname))
+  await page.goto('/', { waitUntil: 'networkidle' })
+  await page.waitForTimeout(1500)
+  await expect(page.locator('canvas')).toHaveCount(0)
+  await expect(page.locator('html')).not.toHaveAttribute('data-live')
+  expect(asked.filter((path) => path.startsWith('/terrain/') && !path.match(/\.(avif|webp|jpg|png)$/))).toEqual([])
+})
+
 test('visitors who prefer less motion keep the still pictures', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?scene=live', { waitUntil: 'networkidle' })
