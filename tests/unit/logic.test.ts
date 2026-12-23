@@ -4,6 +4,7 @@ import { defaultFeatured, roles } from '@/content/roles'
 import { skillGroups } from '@/content/skills'
 import { contourAreas, contourPaths } from '@/lib/contours'
 import { descend, loss, start } from '@/lib/landscape'
+import { freeSide, toPath, walk } from '@/lib/route'
 import { featuredFor, filters, matches, orderGroups, orderProjects, projectsWith } from '@/lib/order'
 
 const role = (id: string) => roles.find((r) => r.id === id)!
@@ -77,5 +78,24 @@ describe('contour lines', () => {
 
   it('fill closed shapes', () => {
     expect(contourAreas(hill, sheet)[0]!.d).toMatch(/^M.*Z$/)
+  })
+})
+
+describe('the route on the trek map', () => {
+  const pins: [number, number][] = [[750, 610], [471, 809], [1041, 1050]]
+
+  it('starts at the first pin and passes through the others', () => {
+    const path = toPath(walk(pins))
+    expect(path).toMatch(/^M750 610C/)
+    expect(path).toContain('471 809C')
+    expect(path).toMatch(/1041 1050$/)
+    expect(toPath(walk([[5, 5]]))).toBe('')
+  })
+
+  it('keeps names off the route', () => {
+    const across = walk([[100, 100], [400, 104]])
+    expect(freeSide(across, [100, 100])).toBe('left')
+    expect(freeSide(across, [400, 104])).toBe('right')
+    expect(freeSide(walk([[100, 100], [100, 600]]), [100, 100])).toBe('right')
   })
 })

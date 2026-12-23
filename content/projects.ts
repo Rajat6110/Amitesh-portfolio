@@ -112,7 +112,7 @@ export const projects: Project[] = [
       change: [
         'Those numbers come from my own code. I would measure it on projects I did not write.',
         'It misses links that are not calls, such as a function stored in a dictionary.',
-        'AI investigations are still slow on a free model. Two of my four targets for that part are open.',
+        'On a free model an AI investigation takes almost four minutes, and only half of the tests it writes pass on unchanged code. Both miss the targets I set.',
       ],
     },
     diagram: {
@@ -369,7 +369,7 @@ export const projects: Project[] = [
     study: {
       problem: [
         'An appliance brand pays warranty claims through repair partners. After it stopped inspecting claims under ₹2,000, the share of fraud nearly tripled.',
-        'The model in use reported 97% accuracy. Paying every claim without looking scores the same, because only 3% are fraud.',
+        'The target was 97% accuracy. Paying every claim without looking scores the same, because only 3% are fraud.',
       ],
       approach: [
         {
@@ -394,7 +394,7 @@ export const projects: Project[] = [
         'A tighter queue of 25 claims stops 11 frauds and saves ₹11,265. That leaves 15 checks for new patterns.',
       ],
       change: [
-        'It misses the first claims of a brand new partner, because there is no history yet. That was 4 of its 11 misses.',
+        'It misses the first claims of a brand new partner, because there is no history yet. With the tighter queue, that was 4 of the 11 frauds it missed.',
         'Only two months of data follow the rule change. I would recalibrate every week.',
       ],
     },
@@ -416,7 +416,7 @@ export const projects: Project[] = [
     stack: ['Python', 'NumPy', 'FastAPI'],
     skills: ['explain', 'imbalance', 'python', 'kpi', 'fastapi', 'tests', 'reports'],
     shots: [
-      { name: 'kestrel-curve', alt: 'Line chart of net monthly savings against the number of claims checked. The model stays between 5,000 and 13,000 rupees. Flagging all new partners stays near zero.', caption: 'Savings against the number of claims checked. The dashed line is the limit of 40' },
+      { name: 'kestrel-curve', alt: 'Line chart of net monthly savings against the number of claims checked. Two versions of the model peak at about 12,500 and 15,000 rupees with 30 claims. Flagging all new partners never passes about 3,000.', caption: 'Savings against the number of claims checked. The upright line is the limit of 40' },
     ],
   },
   {
@@ -485,7 +485,7 @@ export const projects: Project[] = [
     year: '2026',
     problem: 'A trip plan falls apart when a road closes or a flight is cancelled, and you start again.',
     built: 'A planning agent that balances dates, budget, season and altitude, and rebuilds the trip when something breaks.',
-    result: '33 places, 8 treks and 105 connections, live now',
+    result: 'Live, with 33 places, 8 of them treks, and 105 connections',
     study: {
       problem: [
         'Planning a trip in India means checking things that depend on each other. The road to Leh is open for a few months a year. If you fly in, you rest for two days first. Some sights close one day a week.',
@@ -649,7 +649,7 @@ export const projects: Project[] = [
     stack: ['Python', 'Standard library only'],
     skills: ['grounding', 'evals', 'text', 'python', 'tests', 'demos'],
     shots: [
-      { name: 'grounded', alt: 'A returns policy on the left with one line marked red, and an AI answer on the right that contradicts it', caption: 'The answer says gift cards can be returned. The policy says they cannot' },
+      { name: 'grounded', alt: 'A refund policy on the left with one line marked red, and an AI answer on the right that contradicts it', caption: 'The answer says gift cards can be refunded. The policy says they cannot' },
     ],
   },
   {
@@ -709,7 +709,7 @@ export const projects: Project[] = [
     shots: [
       { name: 'stub-discover', alt: 'Home page of Stub with a concert, its date and a Book button', caption: 'Find an event' },
       { name: 'stub-event', alt: 'Event page with the number of tickets and a total that updates', caption: 'Choose the tickets, and the total follows' },
-      { name: 'stub-booked', alt: 'The same page after booking, with a confirmation', caption: 'Booked, with a printed ticket' },
+      { name: 'stub-booked', alt: 'The same page after booking, with a confirmation', caption: 'Booked, with the booking number beside the event' },
     ],
   },
   {

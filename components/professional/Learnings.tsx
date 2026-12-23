@@ -23,7 +23,7 @@ export function Learnings() {
       <div className="wrap grid gap-x-[3%] gap-y-12 py-24 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.62fr)] xl:py-32">
         <div className="xl:sticky xl:top-28 xl:self-start">
           <SectionTitle id="learnings-title">{learnings.title}</SectionTitle>
-          <p className="heading mt-7 max-w-[33rem] text-[clamp(1.375rem,1.8vw,1.875rem)] !leading-[1.25] !tracking-[-0.015em] text-accent-text">{learnings.claim}</p>
+          <p className="subheading mt-7 max-w-[33rem] text-[clamp(1.375rem,1.8vw,1.875rem)] !leading-[1.25] text-accent-text">{learnings.claim}</p>
           <p className="type-lede mt-5 max-w-[30rem] text-[#d3d2d1]">{learnings.sentence}</p>
           <dl className="mt-9 flex gap-12">
             {(['notebooks', 'lines'] as const).map((key) => (
@@ -59,7 +59,7 @@ export function Learnings() {
                 </svg>
                 <span aria-hidden className="core-dot absolute -left-1 -mt-1 hidden size-2 rounded-full md:block" style={{ top: `${row.middle}%` }} />
                 <a href={row.repo} target="_blank" rel="noreferrer" className="group block py-4 md:absolute md:inset-x-0 md:top-(--at) md:-mt-[1.05rem] md:ml-[4.25rem] md:py-0" style={{ '--at': `${rowAt(i)}%` } as CSSProperties}>
-                  <span className="heading type-sub block !leading-[1.5] transition-colors duration-200 group-hover:text-accent">{row.name}</span>
+                  <span className="subheading type-sub block !leading-[1.4] transition-colors duration-200 group-hover:text-accent">{row.name}</span>
                   <span className="mt-0.5 block text-[#d3d2d1]">{row.topics}</span>
                   <span className="type-small mt-1 block text-quiet">
                     {row.notebooks} notebooks, {row.lines.toLocaleString('en-US')} lines.{' '}

@@ -127,6 +127,11 @@ export function createWorld(data: TerrainData, detail: Detail) {
     uSurface: { value: texture(data.surface, nx, nd, RGBAFormat) },
     uGlowMap: { value: texture(data.glow, nx, nd, RedFormat) },
     uGrain: { value: grainTexture(512) },
+    uTexel: { value: new Vector2(1 / nx, 1 / nd) },
+    uEdge: { value: new Vector2(0.12, 0.28) },
+    uChips: { value: chipTexture(1024) },
+    uChip: { value: new Vector3(1, 0.32, 0.2) },
+    uHard: { value: new Vector2(0.27, 0.47) },
     uLight: { value: new Vector3(...(scene.keyLight as [number, number, number])).normalize() },
     uSolid: { value: 0.5 },
     uSolidWidth: { value: 0.17 },
@@ -487,6 +492,54 @@ function grainTexture(size: number) {
       bytes[k + 1] = Math.max(0, Math.min(255, 128 + (at(x, y + 1) - at(x, y - 1)) * 150))
       bytes[k + 2] = ((base[y * size + x] - low) / (high - low)) * 255
       bytes[k + 3] = 255
+    }
+  const map = new DataTexture(bytes, size, size, RGBAFormat, UnsignedByteType)
+  map.wrapS = RepeatWrapping
+  map.wrapT = RepeatWrapping
+  map.minFilter = LinearMipmapLinearFilter
+  map.magFilter = LinearFilter
+  map.generateMipmaps = true
+  map.anisotropy = 8
+  map.needsUpdate = true
+  return map
+}
+
+/** A tiling sheet of flat chips: the tilt of each face, the crack around it and its tone. */
+function chipTexture(size: number) {
+  const random = rng(71)
+  const bytes = new Uint8Array(size * size * 4)
+  const cells = 26
+  const seeds = Array.from({ length: cells * cells }, (_, i) => ({
+    x: ((i % cells) + 0.1 + random() * 0.8) / cells,
+    y: (Math.floor(i / cells) + 0.1 + random() * 0.8) / cells,
+    tilt: [random() * 2 - 1, random() * 2 - 1],
+    tone: random(),
+  }))
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const [u, v] = [(x + 0.5) / size, (y + 0.5) / size]
+      const [cx, cy] = [Math.floor(u * cells), Math.floor(v * cells)]
+      let first = 9
+      let second = 9
+      let own = seeds[0]
+      for (let j = -2; j <= 2; j++)
+        for (let i = -2; i <= 2; i++) {
+          const s = seeds[((cy + j + cells) % cells) * cells + ((cx + i + cells) % cells)]
+          const dx = Math.abs(u - s.x)
+          const dy = Math.abs(v - s.y)
+          const d = Math.hypot(Math.min(dx, 1 - dx), Math.min(dy, 1 - dy))
+          if (d < first) {
+            second = first
+            first = d
+            own = s
+          } else if (d < second) second = d
+        }
+      const crack = Math.max(0, 1 - ((second - first) * cells) / 0.09)
+      const k = (y * size + x) * 4
+      bytes[k] = 128 + own.tilt[0] * 127
+      bytes[k + 1] = 128 + own.tilt[1] * 127
+      bytes[k + 2] = crack * 255
+      bytes[k + 3] = own.tone * 255
     }
   const map = new DataTexture(bytes, size, size, RGBAFormat, UnsignedByteType)
   map.wrapS = RepeatWrapping

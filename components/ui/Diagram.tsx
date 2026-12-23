@@ -13,8 +13,22 @@ interface Box extends DiagramNode {
   w: number
 }
 
-/** Boxes are sized by their text. The font is known, so an average width per letter is enough. */
-const widthOf = (n: DiagramNode) => Math.round(Math.max(n.title.length * 9.5, n.note.length * 7.45, 104) + 40)
+/** Letter widths of Archivo, in hundredths of the text size. Boxes are sized with them while the site is built. */
+const letters: [string, number][] = [
+  [' ', 20],
+  ['ijlI.,’/', 28],
+  ['frt-:', 34],
+  ['cksvxyz', 54],
+  ['EFPSTVZ', 66],
+  ['ABCDHKNRUXY', 73],
+  ['GOQw', 79],
+  ['MWm%', 89],
+]
+const textWidth = (text: string, size: number) => [...text].reduce((sum, c) => sum + (letters.find(([group]) => group.includes(c))?.[1] ?? 58), 0) * (size / 100)
+
+const INSET = 17
+/** Measured with the larger text that small laptops get. */
+const widthOf = (n: DiagramNode) => Math.round(Math.max(textWidth(n.title, 19.5), textWidth(n.note, 16.75), 112) + 2 * INSET + 4)
 
 function place(data: Data): Record<string, Box> {
   const boxes = data.nodes.map((n) => {
@@ -80,10 +94,10 @@ export function Diagram({ data, drawnFrom, className }: { data: Data; drawnFrom:
           return (
             <g key={n.id} transform={`translate(${box.x} ${box.y})`}>
               <rect width={box.w} height={NODE} rx="6" fill="#1f1d1d" stroke={on ? 'var(--accent)' : '#4a4a4e'} strokeWidth={on ? 2 : 1.5} />
-              <text x={box.w / 2} y="34" textAnchor="middle" fill="var(--text)" fontWeight="600" className="text-[18px] max-[96rem]:text-[19.5px]">
+              <text x={INSET} y="34" fill="var(--text)" fontWeight="640" className="text-[18px] max-[96rem]:text-[19.5px]">
                 {n.title}
               </text>
-              <text x={box.w / 2} y="57" textAnchor="middle" fill="var(--quiet)" className="text-[15px] max-[96rem]:text-[16.75px]">
+              <text x={INSET} y="57" fill="var(--quiet)" className="text-[15px] max-[96rem]:text-[16.75px]">
                 {n.note}
               </text>
             </g>

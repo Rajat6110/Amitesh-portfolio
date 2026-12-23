@@ -82,27 +82,3 @@ export function erode(grid, { drops, seed = 5, radius = 3, life = 48, erodeRate 
   }
   for (let k = 0; k < h.length; k++) h[k] /= scale
 }
-
-/** Loose rock slides until no slope is steeper than `talus`. */
-export function settle(grid, { talus = 2.2, passes = 12, rate = 0.35 }) {
-  const { nx, nd, data: h } = grid
-  const limit = talus * grid.cell
-  for (let p = 0; p < passes; p++)
-    for (let j = 1; j < nd - 1; j++)
-      for (let i = 1; i < nx - 1; i++) {
-        const k = j * nx + i
-        for (const o of [1, nx, nx + 1, nx - 1]) {
-          const reach = o === 1 || o === nx ? limit : limit * Math.SQRT2
-          const diff = h[k] - h[k + o]
-          if (diff > reach) {
-            const move = (diff - reach) * rate
-            h[k] -= move
-            h[k + o] += move
-          } else if (-diff > reach) {
-            const move = (-diff - reach) * rate
-            h[k] += move
-            h[k + o] -= move
-          }
-        }
-      }
-}
