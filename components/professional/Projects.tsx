@@ -1,15 +1,20 @@
 'use client'
 
+import { AnimatePresence } from 'motion/react'
+import * as m from 'motion/react-m'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ButtonLink } from '@/components/ui/Button'
 import { Diagram } from '@/components/ui/Diagram'
+import { Moving } from '@/components/ui/Moving'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { defaultFeatured, roles } from '@/content/roles'
 import type { Card } from '@/lib/cards'
 import { cx } from '@/lib/cx'
 import { featuredFor, filters, matches, orderProjects, type Filter } from '@/lib/order'
 import { useRole } from '@/lib/role'
+import { curves, lengths } from '@/motion/easing'
+import { RoleSelect } from './RoleSelect'
 
 export function Projects({ projects }: { projects: Card[] }) {
   const current = useRole()
@@ -24,7 +29,7 @@ export function Projects({ projects }: { projects: Card[] }) {
       {featured.map((project, i) => (
         <Featured key={project.slug} project={project} place={i + 1} total={featured.length} />
       ))}
-      <List projects={orderProjects(projects, role)} />
+      <List projects={orderProjects(projects, role)} role={current} />
     </section>
   )
 }
@@ -82,48 +87,92 @@ function Featured({ project, place, total }: { project: Card; place: number; tot
   )
 }
 
-function List({ projects }: { projects: Card[] }) {
+/** How long the rows take to change places, and how much later each one leaves than the one above it. */
+const walk = { duration: 0.7, stagger: 0.02 }
+
+/** Which rows move up after a change of role. They stay marked until everything has arrived. */
+function useRise(order: string[], role: string | null) {
+  const [seen, setSeen] = useState({ role, order, before: order })
+  const walking = seen.before !== seen.order
+  if (seen.role !== role) setSeen({ role, order, before: seen.order })
+  else if (seen.order.join() !== order.join()) setSeen({ role, order, before: order })
+
+  useEffect(() => {
+    if (!walking) return
+    const arrived = setTimeout(() => setSeen((now) => ({ ...now, before: now.order })), (walk.duration + order.length * walk.stagger) * 1000)
+    return () => clearTimeout(arrived)
+  }, [walking, seen, order.length])
+
+  return { walking, rises: (slug: string) => walking && seen.before.indexOf(slug) > seen.order.indexOf(slug) }
+}
+
+function List({ projects, role }: { projects: Card[]; role: string | null }) {
   const [filter, setFilter] = useState<Filter>('All projects')
   const shown = projects.filter((project) => matches(project, filter))
+  const order = shown.map((project) => project.slug)
+  const { walking, rises } = useRise(order, role)
 
   return (
     <div className="wrap pb-24 pt-12 lg:pb-36 lg:pt-16">
       <SectionTitle id="all-projects" className="sr-only">
         All projects
       </SectionTitle>
-      <div role="group" aria-label="Show" className="-mx-2 flex flex-wrap gap-x-3 sm:gap-x-5">
-        {filters.map((name) => {
-          const on = name === filter
-          return (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={on}
-              onClick={() => setFilter(name)}
-              className={cx('min-h-11 px-2 transition-colors duration-200', on ? 'font-semibold text-accent-text' : 'text-text hover:text-accent-text')}
-            >
-              {name}
-            </button>
-          )
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1">
+        <div role="group" aria-label="Show" className="-mx-2 flex flex-wrap gap-x-3 sm:gap-x-5">
+          {filters.map((name) => {
+            const on = name === filter
+            return (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setFilter(name)}
+                className={cx('min-h-11 px-2 transition-colors duration-200', on ? 'font-semibold text-accent-text' : 'text-text hover:text-accent-text')}
+              >
+                {name}
+              </button>
+            )
+          })}
+        </div>
+        <RoleSelect label="Sort for" />
       </div>
       <p role="status" className="sr-only">
         {shown.length} projects
       </p>
-      <ul className="mt-2 border-b border-line lg:min-h-[38rem]">
-        {shown.map((project) => (
-          <li key={project.slug} className="border-t border-line">
-            <Link
-              href={`/projects/${project.slug}`}
-              className="group grid gap-x-8 gap-y-1 bg-ground/70 py-4 transition-colors duration-200 ease-ui hover:bg-raised lg:min-h-[4.3rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.62fr)_9.5rem] lg:items-center lg:py-3"
-            >
-              <span className="subheading type-sub transition-[translate,color] duration-200 ease-ui group-hover:text-accent lg:group-hover:translate-x-4">{project.name}</span>
-              <span className="text-[#d3d2d1]">{project.line}</span>
-              <span className="type-small text-quiet max-sm:hidden lg:text-right lg:text-[1.0625rem] lg:group-hover:-translate-x-4 lg:transition-transform lg:duration-200 lg:ease-ui">{project.category}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Moving>
+        {/* A role also changes the height of the projects above. The list arrives at once, and the rows walk inside it. */}
+        <m.ul layout="position" layoutRoot layoutDependency={order.join()} transition={{ duration: 0 }} className="relative mt-2 border-b border-line [overflow-anchor:none] lg:min-h-[38rem]">
+          <AnimatePresence initial={false} mode="popLayout">
+            {shown.map((project, i) => (
+              <m.li
+                key={project.slug}
+                layout="position"
+                layoutDependency={order.join()}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  opacity: { duration: lengths.feedback },
+                  layout: walking ? { duration: walk.duration, ease: curves.scene, delay: i * walk.stagger } : { duration: lengths.feedback, ease: curves.ui },
+                }}
+                className={cx('relative w-full border-t border-line', rises(project.slug) && 'z-10')}
+              >
+                <Link
+                  href={`/projects/${project.slug}`}
+                  className={cx(
+                    'group grid gap-x-8 gap-y-1 py-4 transition-colors duration-200 ease-ui hover:bg-raised lg:min-h-[4.3rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.62fr)_9.5rem] lg:items-center lg:py-3',
+                    walking ? 'bg-ground' : 'bg-ground/70',
+                  )}
+                >
+                  <span className={cx('subheading type-sub transition-[translate,color] duration-200 ease-ui group-hover:text-accent lg:group-hover:translate-x-4', rises(project.slug) && 'text-accent')}>{project.name}</span>
+                  <span className="text-[#d3d2d1]">{project.line}</span>
+                  <span className="type-small text-quiet max-sm:hidden lg:text-right lg:text-[1.0625rem] lg:group-hover:-translate-x-4 lg:transition-transform lg:duration-200 lg:ease-ui">{project.category}</span>
+                </Link>
+              </m.li>
+            ))}
+          </AnimatePresence>
+        </m.ul>
+      </Moving>
     </div>
   )
 }

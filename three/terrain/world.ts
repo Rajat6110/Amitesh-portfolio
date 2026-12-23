@@ -195,7 +195,7 @@ export function createWorld(model: Model) {
       own.uSettle.value = s.settle
       own.uStream.value = s.stream
       own.uHead.value = s.head
-      if (s.head > 0) own.uHeadAt.value.set(...trailAt(model.trail, s.trail))
+      if (s.head > 0) own.uHeadAt.value.set(...trailAt(model.trail, s.pulse < 0 ? s.trail : s.pulse))
       const dark = s.day < 0.5
       wire.visible = dark && s.wire < 1.1
       points.visible = dark && s.points > 0
