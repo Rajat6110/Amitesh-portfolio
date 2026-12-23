@@ -36,6 +36,31 @@ test('the summit is the same in the picture and live', async ({ page }) => {
   expect(await difference(shots[0]!, shots[1]!)).toBeLessThan(4)
 })
 
+test('a turning card leaves the rest of the page in one piece', async ({ page }) => {
+  // Otherwise the browser splits the page at the card on every hover, and can lose half of the mountain while it does.
+  await page.goto('/?scene=still')
+  await page.addStyleTag({ content: '.leaning > li > * { transition-duration: 30s !important }' })
+  const card = page.locator('.leaning > li').nth(2)
+  await card.scrollIntoViewIfNeeded()
+  const { x, y } = (await card.boundingBox())!
+  await page.mouse.move(x - 8, y + 40)
+
+  const devtools = await page.context().newCDPSession(page)
+  let layers: string[] = []
+  devtools.on('LayerTree.layerTreeDidChange', ({ layers: all = [] }) => {
+    layers = all.filter((layer) => layer.drawsContent).map(({ width, height }) => `${Math.round(width)} x ${Math.round(height)}`)
+  })
+  await devtools.send('LayerTree.enable')
+  await expect.poll(() => layers.length).toBeGreaterThan(0)
+  await page.waitForTimeout(800)
+  const before = [...layers]
+  await page.mouse.move(x + 8, y + 40)
+  await expect.poll(() => layers.length, 'the card has a layer of its own').toBeGreaterThan(before.length)
+  const added = layers.filter((layer) => !before.includes(layer))
+  expect(added).toHaveLength(1)
+  expect(layers).toHaveLength(before.length + 1)
+})
+
 test('one canvas stays while the page changes', async ({ page }) => {
   await page.goto('/?scene=live')
   await live(page, 'day')
