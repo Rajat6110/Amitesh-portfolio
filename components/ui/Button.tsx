@@ -4,7 +4,7 @@ import { cx } from '@/lib/cx'
 
 export const buttonLook = {
   base: 'inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-sm px-4 text-base font-semibold leading-tight tracking-[-0.005em] transition-colors duration-200 ease-ui sm:min-h-14 sm:px-[1.6rem] sm:text-[1.0625rem]',
-  solid: 'bg-accent text-on-accent hover:bg-[color-mix(in_oklab,var(--accent),white_18%)]',
+  solid: 'bg-accent text-on-accent forced-colors:border-[1.5px] hover:bg-[color-mix(in_oklab,var(--accent),white_18%)]',
   outline: 'border-[1.5px] border-edge bg-ground/35 text-text hover:border-text hover:bg-ground/60',
 }
 

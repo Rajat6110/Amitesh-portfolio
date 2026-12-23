@@ -36,7 +36,7 @@ export function Home() {
         <ul className="mt-auto grid grid-cols-2 gap-2.5 pt-16 sm:gap-3 lg:grid-cols-4 lg:gap-4">
           {cards.map((card) => (
             <li key={card.id}>
-              <a href={`#${card.id}`} className="group flex h-full flex-col justify-center rounded-sm bg-cream px-3 py-3.5 transition-colors duration-200 ease-ui hover:bg-white sm:px-5 lg:min-h-[6.45rem] lg:px-[1.4rem]">
+              <a href={`#${card.id}`} className="group flex h-full flex-col justify-center rounded-sm bg-cream forced-colors:border px-3 py-3.5 transition-colors duration-200 ease-ui hover:bg-white sm:px-5 lg:min-h-[6.45rem] lg:px-[1.4rem]">
                 <span className="subheading type-sub underline-offset-[5px] group-hover:underline max-sm:!text-lg">{card.name}</span>
                 <span className="mt-1 text-quiet max-sm:text-[0.9375rem] max-sm:leading-snug">{card.note}</span>
               </a>

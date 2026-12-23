@@ -70,7 +70,7 @@ function Scene() {
         </ol>
       </div>
 
-      <div id="camp" aria-live="polite" className="absolute bottom-[clamp(1.5rem,5.2%,4.5rem)] right-[max(4%,calc((100%-110rem)/2))] w-[clamp(27rem,32.9%,37rem)] rounded-md bg-paper p-[clamp(1.35rem,2vw,2.1rem)] text-[#1c1b1b] shadow-[0_30px_60px_-10px_#000000a6]">
+      <div id="camp" aria-live="polite" className="absolute bottom-[clamp(1.5rem,5.2%,4.5rem)] right-[max(4%,calc((100%-110rem)/2))] w-[clamp(27rem,32.9%,37rem)] rounded-md bg-paper forced-colors:border p-[clamp(1.35rem,2vw,2.1rem)] text-[#1c1b1b] shadow-[0_30px_60px_-10px_#000000a6]">
         <CampDetails camp={camp} />
       </div>
     </div>
@@ -87,7 +87,7 @@ function Trail() {
             <span className="absolute left-0 top-4">
               <Tent lit={i === 0} />
             </span>
-            <div className="rounded-md bg-paper p-5 text-[#1c1b1b] sm:p-7">
+            <div className="rounded-md bg-paper forced-colors:border p-5 text-[#1c1b1b] sm:p-7">
               <CampDetails camp={camp} />
             </div>
           </li>

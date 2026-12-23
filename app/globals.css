@@ -265,3 +265,16 @@
     }
   }
 }
+
+/* High contrast modes drop background colours, so whatever is chosen takes the system's own highlight. */
+@media (forced-colors: active) {
+  :is(a, button):is([aria-pressed='true'], [aria-current]):not(.trek-map *) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    text-shadow: none;
+    * {
+      color: inherit;
+    }
+  }
+}

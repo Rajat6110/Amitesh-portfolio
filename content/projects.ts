@@ -171,7 +171,7 @@ export const projects: Project[] = [
       ],
       result: [
         'One hour ahead, the average error is 3.83 mph against 5.33 mph for the simple rule. At 15 minutes it is 2.91 against 3.47.',
-        'It beats the rule at 202 of the 207 sensors. A random forest came within 0.05 mph of it.',
+        'It beats the rule at 202 of the 207 sensors. A random forest came within 0.1 mph of it.',
       ],
       change: [
         'The simple rule still spots severe jams better, 75% against 65% at 15 minutes. I would train a model that pays more for missing a jam.',
@@ -569,7 +569,7 @@ export const projects: Project[] = [
           text: 'Passengers are stored in your own Chrome profile. There is no server and no tracking.',
         },
       ],
-      result: ['It is tested in a real browser against a copy of the booking pages, so a change can be checked without touching the live site.'],
+      result: ['It is tested in a real browser against a stand-in for the booking page, so a change can be checked without touching the live site.'],
       change: [
         'Details are stored without encryption. I would lock them behind a passphrase.',
         'When IRCTC changes a page, the list of fields has to be updated by hand.',
