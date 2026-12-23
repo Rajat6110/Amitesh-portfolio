@@ -84,6 +84,18 @@ place in the menu.
 Spines come in ink, red, cream, wine, white, plum, yellow, slate, orange and pale. Books on the `next` shelf look best in
 pale, and get their colour once you have read them.
 
+### Still to add
+
+Nothing is broken without these. A missing link, photo or section is simply not shown.
+
+| What | Where |
+|---|---|
+| A photo for the About section. Until then a small map of a real gradient descent stands there | `profile.ts`, `photo` |
+| Links to the four certificates | `certifications.ts`, `proof` |
+| Your own books, articles, treks and hobbies | `books.ts`, `articles.ts`, `treks.ts`, `hobbies.ts` |
+| A link or a screenshot for Wafer Fault Detection and for the Spotify Listening Dashboard | `projects.ts` |
+| The final address of the site | `NEXT_PUBLIC_SITE_URL`, see [Settings](#settings) |
+
 ## Settings
 
 Copy `.env.example` to `.env.local`, or enter the same names where the site is hosted.
@@ -140,5 +152,3 @@ tests/        unit/ and browser/
 - With "reduce motion" switched on, every scene shows its last picture, the intro is skipped and the switch is a short fade.
 - The mountain is made by the scripts in `scripts/terrain`, painted by `scripts/stills` and packed by
   `scripts/encode.mjs`. You only need them for a different mountain.
-
-What is still missing from the content is listed in [docs/still-to-fill-in.md](docs/still-to-fill-in.md).
