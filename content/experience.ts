@@ -55,5 +55,7 @@ export const experience = {
   sentence: 'Each camp is a role.',
   /** Only on wide screens, where one camp is open at a time. */
   hint: 'Choose one to see what I did there.',
+  /** Shown instead when the trail climbs with the scrolling. */
+  climbing: 'The trail draws itself as you scroll, and a camp opens when you reach it.',
   next: 'Next: your team?',
 }

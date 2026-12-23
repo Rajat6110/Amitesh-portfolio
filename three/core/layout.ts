@@ -26,3 +26,7 @@ export function stack() {
     })),
   }
 }
+
+/** The step from one layer down to the next while the sample is still in one piece, as a share of the picture's width.
+ *  The valley has a high rim, so the summit on top of it sits further up. */
+export const closed = [0.46, 0.21, 0.21, 0.21].map((step) => (step * Math.cos(view.tilt)) / (view.half * 2))

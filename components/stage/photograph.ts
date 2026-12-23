@@ -47,11 +47,13 @@ function duplicate(part: Element) {
   const copy = part.cloneNode(true) as Element
 
   // A pinned scene stays where the visitor saw it, instead of pinning itself again inside the copy.
-  const pinned = '[data-pinned]'
-  const pins = copy.querySelectorAll<HTMLElement>(pinned)
-  part.querySelectorAll(pinned).forEach((pin, i) => {
-    const { top, width, height } = pin.getBoundingClientRect()
-    pins[i]!.style.cssText += `;position:absolute;top:${top - pin.parentElement!.getBoundingClientRect().top}px;width:${width}px;height:${height}px`
+  const pins = copy.querySelectorAll<HTMLElement>('[data-pinned]')
+  part.querySelectorAll<HTMLElement>('[data-pinned]').forEach((pin, i) => {
+    if (getComputedStyle(pin).position !== 'sticky') return
+    const box = pin.parentElement!
+    const { paddingTop, borderTopWidth } = getComputedStyle(box)
+    const start = box.getBoundingClientRect().top + parseFloat(paddingTop) + parseFloat(borderTopWidth)
+    pins[i]!.style.cssText += `;position:relative;top:${pin.getBoundingClientRect().top - start}px`
   })
 
   // Pictures that are already here are shown at once, without choosing a file again.
