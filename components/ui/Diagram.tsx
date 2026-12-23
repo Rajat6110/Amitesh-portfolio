@@ -1,11 +1,20 @@
+'use client'
+
+import { useRef, type CSSProperties } from 'react'
 import type { Diagram as Data, DiagramNode } from '@/content/types'
 import { cx } from '@/lib/cx'
+import { useScenes } from '@/motion/scroll/scenes'
+import { thread } from '@/motion/scroll/thread'
+import { follow } from './diagram-scene'
+import { around, opposite, type Point } from './outline'
+import { Thread } from './Thread'
 
 /** The picture is drawn on a fixed sheet and scales with its box. */
 const W = 860
 const NODE = 78
 const ROW = 162
 const PAD = 14
+const CORNER = 6
 
 interface Box extends DiagramNode {
   x: number
@@ -41,12 +50,20 @@ function place(data: Data): Record<string, Box> {
 
 const clamp = (v: number, low: number, high: number) => Math.min(Math.max(low, high), Math.max(Math.min(low, high), v))
 
+interface Leg {
+  d: string
+  /** Where it leaves the first box and where it reaches the second. */
+  from: Point
+  to: Point
+}
+
 /** A straight line in the same row, a soft curve between rows. */
-function route(a: Box, b: Box) {
+function route(a: Box, b: Box): Leg {
   const right = b.x + b.w / 2 > a.x + a.w / 2
   if (a.at[1] === b.at[1]) {
     const y = a.y + NODE / 2
-    return `M${right ? a.x + a.w : a.x} ${y}H${right ? b.x : b.x + b.w}`
+    const [from, to]: Point[] = [[right ? a.x + a.w : a.x, y], [right ? b.x : b.x + b.w, y]]
+    return { d: `M${from!.join(' ')}H${to![0]}`, from: from!, to: to! }
   }
   const down = b.y > a.y
   const middle = (n: Box) => n.x + n.w / 2
@@ -56,8 +73,19 @@ function route(a: Box, b: Box) {
   const y1 = down ? a.y + NODE : a.y
   const y2 = down ? b.y : b.y + NODE
   const bend = (y2 - y1) * 0.45
-  return `M${x1} ${y1}C${x1} ${y1 + bend} ${x2} ${y2 - bend} ${x2} ${y2}`
+  return { d: `M${x1} ${y1}C${x1} ${y1 + bend} ${x2} ${y2 - bend} ${x2} ${y2}`, from: [x1, y1], to: [x2, y2] }
 }
+
+/** The outline of a box on the path, in two halves that part where the request comes in and meet where it goes out. */
+function halves(box: Box, before?: Leg, after?: Leg) {
+  const inside = ([x, y]: Point): Point => [x - box.x, y - box.y]
+  const enter = before && inside(before.to)
+  const leave = after && inside(after.from)
+  return around(box.w, NODE, CORNER, enter ?? opposite(box.w, NODE, leave!), leave ?? opposite(box.w, NODE, enter!))
+}
+
+/** The lit line, drawn three times from wide and faint to thin and bright. */
+const glow = [[16, 0.1], [9, 0.2], [3.5, 1]] as const
 
 /** Below this width the text in the drawing would be too small, so the list takes over. */
 const from = {
@@ -66,34 +94,57 @@ const from = {
 }
 
 export function Diagram({ data, drawnFrom, className }: { data: Data; drawnFrom: keyof typeof from; className?: string }) {
+  const figure = useRef<HTMLElement>(null)
   const show = from[drawnFrom]
   const boxes = place(data)
   const rows = Math.max(...data.nodes.map((n) => n.at[1])) + 1
   const H = PAD * 2 + (rows - 1) * ROW + NODE
-  const lit = data.path.slice(1).map((id, i) => route(boxes[data.path[i]], boxes[id]))
+  const legs = data.path.slice(1).map((id, i) => route(boxes[data.path[i]!]!, boxes[id]!))
+
+  // The order in which the grey drawing appears: along the path first, then what hangs off it.
+  const order = [...data.path, ...data.nodes.map((n) => n.id).filter((id) => !data.path.includes(id))]
+
+  useScenes(
+    (room) => {
+      const root = figure.current!
+      return room[drawnFrom] ? follow(root) : [thread(root.querySelector('ol')!, 'top 74%', 'bottom 58%')]
+    },
+    [data, drawnFrom],
+  )
 
   return (
-    <figure className={className}>
+    <figure ref={figure} className={className}>
       <DiagramSteps data={data} className={show.list} />
-      <svg viewBox={`0 0 ${W} ${H}`} className={cx('h-auto w-full overflow-visible', show.drawing)} aria-hidden>
+      <svg viewBox={`0 0 ${W} ${H}`} className={cx('diagram h-auto w-full overflow-visible', show.drawing)} aria-hidden>
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
           {data.side.map(([from, to]) => (
-            <path key={from + to} d={route(boxes[from], boxes[to])} stroke="#7b7b80" strokeWidth="2" strokeDasharray="6 7" />
+            <path key={from + to} d={route(boxes[from]!, boxes[to]!).d} data-order={Math.max(order.indexOf(from), order.indexOf(to)) - 0.5} className="diagram-side" />
           ))}
-          {[
-            { width: 16, opacity: 0.1 },
-            { width: 9, opacity: 0.2 },
-            { width: 3.5, opacity: 1 },
-          ].map((line) => (
-            <path key={line.width} d={lit.join('')} stroke="var(--accent)" strokeWidth={line.width} opacity={line.opacity} />
+          {legs.map(({ d }, i) => (
+            <path key={d} d={d} pathLength={100} data-order={i + 0.5} className="diagram-way" />
+          ))}
+          {legs.map(({ d }) => (
+            <g key={d} data-leg>
+              {glow.map(([width, opacity]) => (
+                <path key={width} d={d} pathLength={100} strokeWidth={width} strokeOpacity={opacity} />
+              ))}
+            </g>
           ))}
         </g>
         {data.nodes.map((n) => {
-          const box = boxes[n.id]
-          const on = data.path.includes(n.id)
+          const box = boxes[n.id]!
+          const stop = data.path.indexOf(n.id)
           return (
-            <g key={n.id} transform={`translate(${box.x} ${box.y})`}>
-              <rect width={box.w} height={NODE} rx="6" fill="#1f1d1d" stroke={on ? 'var(--accent)' : '#4a4a4e'} strokeWidth={on ? 2 : 1.5} />
+            <g key={n.id} transform={`translate(${box.x} ${box.y})`} data-order={order.indexOf(n.id)} data-stop={stop < 0 ? undefined : stop} className="diagram-box">
+              <rect width={box.w} height={NODE} rx={CORNER} />
+              {stop >= 0 && (
+                <g fill="none">
+                  <rect width={box.w} height={NODE} rx={CORNER} className="diagram-glow" />
+                  {halves(box, legs[stop - 1], legs[stop]).map((d, half) => (
+                    <path key={half} d={d} pathLength={100} className="diagram-edge" style={{ '--way': half ? -1 : 1 } as CSSProperties} />
+                  ))}
+                </g>
+              )}
               <text x={INSET} y="34" fill="var(--text)" fontWeight="640" className="text-[18px] max-[96rem]:text-[19.5px]">
                 {n.title}
               </text>
@@ -103,6 +154,11 @@ export function Diagram({ data, drawnFrom, className }: { data: Data; drawnFrom:
             </g>
           )
         })}
+        <g data-request opacity="0">
+          <circle r="19" fill="var(--accent)" opacity="0.2" />
+          <circle r="10.5" fill="var(--accent)" opacity="0.5" />
+          <circle r="5.5" fill="#fff3e6" />
+        </g>
       </svg>
       <figcaption className={cx('mt-5 text-quiet', show.caption)}>{data.caption}</figcaption>
     </figure>
@@ -125,13 +181,14 @@ function DiagramSteps({ data, className }: { data: Data; className?: string }) {
     if (seen.has(n.id)) continue
     const touching = data.side.find((pair) => pair.includes(n.id) && pair.some((id) => id !== n.id && seen.has(id)))
     const other = touching?.find((id) => id !== n.id)
-    const step = steps.find((s) => s.id === other || s.side.includes(other ?? '')) ?? steps[steps.length - 1]
+    const step = steps.find((s) => s.id === other || s.side.includes(other ?? '')) ?? steps[steps.length - 1]!
     step.side.push(n.id)
     seen.add(n.id)
   }
 
   return (
-    <ol className={cx('relative before:absolute before:bottom-4 before:left-[5px] before:top-3 before:w-[3px] before:bg-accent before:shadow-[0_0_12px_#ff7a33b3]', className)}>
+    <ol className={cx('relative', className)}>
+      <Thread className="bottom-4 left-[5px] top-3" />
       {steps.map((step) => (
         <li key={step.id}>
           <Step node={node(step.id)} />
@@ -150,7 +207,13 @@ function Step({ node, aside = false }: { node: DiagramNode; aside?: boolean }) {
     <div className={cx('relative py-[0.4rem]', aside ? 'pl-14' : 'pl-8')}>
       <span
         aria-hidden
-        className={cx('absolute top-[0.8rem] size-[13px] rounded-full', aside ? 'left-8 border-2 border-edge bg-ground before:absolute before:right-full before:top-1 before:w-6 before:border-t-2 before:border-dotted before:border-edge' : 'left-0 border-[3px] border-ground bg-accent')}
+        data-stop={aside ? undefined : ''}
+        className={cx(
+          'absolute top-[0.8rem] size-[13px] rounded-full',
+          aside
+            ? 'left-8 border-2 border-edge bg-ground before:absolute before:right-full before:top-1 before:w-6 before:border-t-2 before:border-dotted before:border-edge'
+            : 'left-0 border-[3px] border-ground bg-accent transition-colors duration-200 data-ahead:bg-edge',
+        )}
       />
       <p className="leading-snug">
         <span className={aside ? undefined : 'font-semibold'}>{node.title}</span>

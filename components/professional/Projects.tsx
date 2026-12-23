@@ -36,45 +36,47 @@ function Featured({ project, place, total }: { project: Card; place: number; tot
     { label: 'Built', text: project.built },
   ]
   return (
-    <article aria-labelledby={`${project.slug}-title`} className="border-t border-line/60 first-of-type:border-t-0 xl:flex xl:min-h-[46rem] xl:items-center">
-      <div className="wrap grid items-center gap-x-[3.5%] gap-y-12 py-20 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:py-24 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.38fr)]">
-        <div>
-          <p className="text-quiet">
-            Featured project, {place} of {total}
-          </p>
-          <h3 id={`${project.slug}-title`} className="heading type-section mt-5">
-            <Link href={`/projects/${project.slug}`} className="-my-1 inline-block py-1 hover:text-accent">
-              {project.name}
-            </Link>
-          </h3>
-          {project.note && <p className="type-small mt-4 text-quiet">{project.note}</p>}
-          <dl className="mt-8 grid max-w-[33rem] gap-y-4 xs:grid-cols-[7.25rem_1fr] xs:gap-y-[1.05rem]">
-            {answers.map((row) => (
-              <div key={row.label} className="contents">
-                <dt className="text-quiet max-xs:-mb-3">{row.label}</dt>
-                <dd>{row.text}</dd>
-              </div>
-            ))}
-            <dt className="text-quiet max-xs:-mb-3">Result</dt>
-            <dd className="font-semibold text-accent-text">{project.result}</dd>
-          </dl>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <ButtonLink href={`/projects/${project.slug}`}>
-              Open case study<span className="sr-only">: {project.name}</span>
-            </ButtonLink>
-            {links.live && (
-              <ButtonLink href={links.live} look="outline">
-                Try it live<span className="sr-only">: {project.name}, opens in a new tab</span>
+    <article aria-labelledby={`${project.slug}-title`} className="border-t border-line/60 first-of-type:border-t-0 pin-xl:h-[190svh]">
+      <div data-pinned className="xl:flex xl:min-h-[46rem] xl:items-center pin-xl:sticky pin-xl:top-0 pin-xl:h-svh pin-xl:min-h-0 pin-xl:pt-12">
+        <div className="wrap grid items-center gap-x-[3.5%] gap-y-12 py-20 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:py-24 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.38fr)] pin-xl:py-0">
+          <div>
+            <p className="text-quiet">
+              Featured project, {place} of {total}
+            </p>
+            <h3 id={`${project.slug}-title`} className="heading type-section mt-5">
+              <Link href={`/projects/${project.slug}`} className="-my-1 inline-block py-1 hover:text-accent">
+                {project.name}
+              </Link>
+            </h3>
+            {project.note && <p className="type-small mt-4 text-quiet">{project.note}</p>}
+            <dl className="mt-8 grid max-w-[33rem] gap-y-4 xs:grid-cols-[7.25rem_1fr] xs:gap-y-[1.05rem]">
+              {answers.map((row) => (
+                <div key={row.label} className="contents">
+                  <dt className="text-quiet max-xs:-mb-3">{row.label}</dt>
+                  <dd>{row.text}</dd>
+                </div>
+              ))}
+              <dt className="text-quiet max-xs:-mb-3">Result</dt>
+              <dd className="result font-semibold">{project.result}</dd>
+            </dl>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <ButtonLink href={`/projects/${project.slug}`}>
+                Open case study<span className="sr-only">: {project.name}</span>
               </ButtonLink>
-            )}
-            {!links.live && links.code && (
-              <ButtonLink href={links.code} look="outline">
-                See the code<span className="sr-only"> of {project.name}, opens in a new tab</span>
-              </ButtonLink>
-            )}
+              {links.live && (
+                <ButtonLink href={links.live} look="outline">
+                  Try it live<span className="sr-only">: {project.name}, opens in a new tab</span>
+                </ButtonLink>
+              )}
+              {!links.live && links.code && (
+                <ButtonLink href={links.code} look="outline">
+                  See the code<span className="sr-only"> of {project.name}, opens in a new tab</span>
+                </ButtonLink>
+              )}
+            </div>
           </div>
+          <Diagram data={project.diagram} drawnFrom="xl" />
         </div>
-        <Diagram data={project.diagram} drawnFrom="xl" />
       </div>
     </article>
   )

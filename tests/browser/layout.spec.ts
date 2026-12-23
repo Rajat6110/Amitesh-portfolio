@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { projects } from '@/content/projects'
 import { roles } from '@/content/roles'
 import { layoutProblems } from './text'
@@ -38,19 +38,42 @@ for (const width of [375, 1024, 1280, 1600]) {
   })
 }
 
-for (const width of [1024, 1152, 1280, 1440, 1600, 1920, 2560]) {
-  test(`an open camp never covers the others at ${width}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 })
+/** Waits until the page has stood still for a third of a second. */
+const settle = (page: Page) =>
+  page.evaluate(() => new Promise<void>((done) => {
+    let last = scrollY
+    let still = 0
+    const look = () => {
+      still = scrollY === last ? still + 1 : 0
+      last = scrollY
+      if (still > 20) done()
+      else requestAnimationFrame(look)
+    }
+    look()
+  }))
+
+// The last ones are laptops with a browser window that leaves little height, and visitors who want less motion.
+for (const [width, height, motion] of [
+  [1024, 900], [1152, 900], [1280, 900], [1440, 900], [1600, 900], [1920, 900], [2560, 900],
+  [1024, 700], [1280, 650], [1366, 625], [1440, 700], [1536, 730], [1920, 700],
+  [1024, 900, 'reduce'], [1366, 625, 'reduce'], [1920, 900, 'reduce'],
+] as const) {
+  test(`an open camp never covers the others at ${width} by ${height}${motion ? ' without motion' : ''}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    if (motion) await page.emulateMedia({ reducedMotion: motion })
     await page.goto('/')
+    if (!motion) await expect(page.locator('html')).toHaveAttribute('data-scenes', 'ready')
     const camps = page.locator('#experience button')
     await expect(camps).toHaveCount(4)
     for (const camp of await camps.all()) {
       await camp.focus()
       await page.keyboard.press('Enter')
       await expect(camp).toHaveAttribute('aria-expanded', 'true')
+      await settle(page)
+      await expect(camp).toHaveAttribute('aria-expanded', 'true')
       const covered = await page.evaluate(() => {
         const card = document.querySelector('#camp')!.getBoundingClientRect()
-        const parts = [...document.querySelectorAll('#experience button svg, #experience button > span > span')].filter((e) => !e.closest('.sr-only'))
+        const parts = [...document.querySelectorAll('#experience button svg, #experience button > span > span, #experience .next-camp, #experience h2, #experience h2 + p')].filter((e) => !e.closest('.sr-only'))
         return parts.map((e) => ({ name: e.textContent || 'tent', box: e.getBoundingClientRect() })).filter(({ box }) => box.right > card.left && box.left < card.right && box.bottom > card.top && box.top < card.bottom).map(({ name }) => name)
       })
       expect(covered).toEqual([])

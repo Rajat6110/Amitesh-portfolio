@@ -8,7 +8,7 @@ const record = (page: Page) =>
     ;(window as unknown as { seen: typeof seen }).seen = seen
     new MutationObserver(() => {
       const ghost = document.querySelector<HTMLElement>('[data-ghost]')
-      if (!ghost || ghost.dataset.counted) return
+      if (!ghost || 'counted' in ghost.dataset) return
       ghost.dataset.counted = ''
       requestAnimationFrame(() => {
         const part = ghost.querySelector('section')

@@ -55,8 +55,11 @@ export function layoutProblems(page: Page): Promise<string[]> {
       }
     })
 
-    for (const svg of document.querySelectorAll('figure svg')) {
-      const boxes = [...svg.querySelectorAll('rect')].map((r) => r.getBoundingClientRect()).filter((r) => r.width > 0)
+    for (const svg of document.querySelectorAll('svg.diagram')) {
+      if (!svg.getBoundingClientRect().width) continue
+      // A box is drawn from several shapes in the same place. Its first one is the box itself.
+      const boxes = [...svg.querySelectorAll('.diagram-box > rect')].map((r) => r.getBoundingClientRect())
+      if (boxes.length < 3) found.add(`only ${boxes.length} boxes found in "${svg.parentElement?.querySelector('figcaption')?.textContent}"`)
       boxes.forEach((a, i) => {
         for (const b of boxes.slice(i + 1)) if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) found.add(`diagram boxes overlap in "${svg.parentElement?.querySelector('figcaption')?.textContent}"`)
       })
