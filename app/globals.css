@@ -617,6 +617,10 @@
     opacity: 0;
   }
 }
+/* A turning card could end up anywhere, so a browser would put the whole rest of the page on a layer of its own. This tells it how far a card gets. */
+.leaning {
+  clip-path: inset(-4rem);
+}
 .leaning > li > * {
   transition:
     transform 0.25s var(--ease-ui),
