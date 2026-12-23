@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { createPace } from '@/components/stage/pace'
 import { density, paintingFor } from '@/components/stage/paintings'
+import { isProcessor } from '@/components/stage/support'
 import { beats } from '@/motion/intro'
 import { sceneAt, type Facts } from '@/motion/scene'
 import { poses, viewRect } from '@/three/terrain/frame'
@@ -82,6 +83,26 @@ describe('sharpness', () => {
     expect(large * large * 2560 * 1440).toBeLessThan(7_000_000)
     expect(density(3840, 2160, 1)).toBeLessThan(1)
   })
+})
+
+describe('the graphics card', () => {
+  test.each([
+    'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+    'llvmpipe (LLVM 19.1.7, 256 bits)',
+    'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    'Apple Software Renderer',
+  ])('%s is only the processor', (name) => expect(isProcessor(name)).toBe(true))
+
+  test.each([
+    'Apple GPU',
+    'ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)',
+    'ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00003EA0) Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    'Adreno (TM) 740',
+    'Mali-G78',
+    'PowerVR Rogue GE8320',
+    'Radeon R9 200 Series, or similar',
+  ])('%s can draw the mountain', (name) => expect(isProcessor(name)).toBe(false))
 })
 
 describe('the pace', () => {
