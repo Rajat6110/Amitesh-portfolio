@@ -84,6 +84,21 @@ test.describe('on a laptop', () => {
     await expect(page.locator('#learnings-title')).toBeInViewport()
   })
 
+  test('the link to My learnings leads to the whole core, fully open, with every row in sight', async ({ page }) => {
+    await open(page)
+    await page.locator('body > header nav').getByRole('link', { name: 'My learnings', exact: true }).click()
+    await expect.poll(() => page.locator('[data-core] [data-layer]').evaluateAll((all) => all.map((e) => (e as HTMLElement).style.transform))).toEqual(['', '', '', '', ''])
+    const core = (await page.locator('[data-core]').boundingBox())!
+    expect(core.y).toBeGreaterThan(0)
+    expect(core.y + core.height).toBeLessThanOrEqual(900)
+    const corner = (await page.locator('body > header').getByRole('link', { name: 'Personal', exact: true }).boundingBox())!
+    for (const row of await page.locator('[data-row] a > *').all()) {
+      const box = (await row.boundingBox())!
+      expect(box.y).toBeGreaterThan(corner.y + corner.height)
+      expect(box.y + box.height).toBeLessThan(900)
+    }
+  })
+
   test('camps open when the trail reaches them', async ({ page }) => {
     await open(page)
     const card = page.locator('#camp')

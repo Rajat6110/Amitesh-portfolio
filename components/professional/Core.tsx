@@ -26,6 +26,7 @@ export function Core({ className, children }: { className?: string; children: Re
           const parts = pullApart({
             middles: layers.map((layer, i) => tops[i]! + layer.offsetHeight / 2),
             gaps: tops.map((top, i) => (i ? top - tops[i - 1]! - closed[i - 1]! * width : 0)),
+            height,
             scrolled: p * (window.innerHeight + height),
             screen: window.innerHeight,
           })
