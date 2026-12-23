@@ -1,18 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
-import sharp from 'sharp'
+import { difference } from './pictures'
 
 /** The test computer has no graphics card, so the tests ask for the live scene. Visitors without one get the pictures. */
 const live = async (page: Page, name: 'night' | 'day' | 'summit' = 'night') => {
   await expect(page.locator('html')).toHaveAttribute('data-live', new RegExp(name), { timeout: 20_000 })
   await page.waitForFunction(() => [...document.querySelectorAll('[data-still]')].every((e) => getComputedStyle(e).opacity === '0' || !document.documentElement.dataset.live!.includes((e as HTMLElement).dataset.still!)))
-}
-
-/** The mean difference between two screenshots, from 0 to 255. */
-async function difference(a: Buffer, b: Buffer) {
-  const [one, two] = await Promise.all([a, b].map((file) => sharp(file).removeAlpha().raw().toBuffer()))
-  let sum = 0
-  for (let i = 0; i < one!.length; i++) sum += Math.abs(one![i]! - two![i]!)
-  return sum / one!.length
 }
 
 for (const [device, width, height] of [['laptop', 1440, 900], ['tablet', 820, 1180], ['phone', 390, 844]] as const) {

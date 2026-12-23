@@ -69,7 +69,7 @@
     text-size-adjust: 100%;
     scroll-padding-top: 5rem;
   }
-  html:has([data-mode='personal']) {
+  html:has(> body > div[data-mode='personal']) {
     background: #ffc27d;
   }
   body {
@@ -179,6 +179,19 @@
       display: block;
       width: 100% !important;
       height: 100% !important;
+    }
+  }
+  /* The page that is being wiped away. */
+  [data-ghost] {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    overflow: hidden;
+    pointer-events: none;
+    *,
+    ::before,
+    ::after {
+      transition: none !important;
     }
   }
   /* The live scene starts with the same picture, so the still one can fade away unseen. */

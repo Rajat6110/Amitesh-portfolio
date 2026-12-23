@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Header } from '@/components/site/Header'
 import { Stage } from '@/components/stage/Stage'
+import { Wipe } from '@/components/stage/Wipe'
 import type { NavLink } from '@/components/site/nav'
 import { articles } from '@/content/articles'
 import { books } from '@/content/books'
@@ -36,6 +37,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <Stage />
         <Header personalNav={personalNav} />
         {children}
+        <Wipe />
       </body>
     </html>
   )

@@ -8,6 +8,8 @@ export const curves = {
   ui: [0.2, 0.7, 0.2, 1],
   /** Scenes: a calm start and a long, soft landing. */
   scene: [0.55, 0, 0.15, 1],
+  /** Movement that can turn around halfway: the same there and back. */
+  turn: [0.65, 0, 0.35, 1],
 } satisfies Record<string, Curve>
 
 /** Seconds. */
@@ -33,7 +35,10 @@ function bezier([x1, y1, x2, y2]: Curve) {
   }
 }
 
-export const ease = { ui: bezier(curves.ui), scene: bezier(curves.scene) }
+export const ease = { ui: bezier(curves.ui), scene: bezier(curves.scene), turn: bezier(curves.turn) }
+
+/** A curve as the browser's own animations take it. */
+export const css = (name: keyof typeof curves) => `cubic-bezier(${curves[name].join(', ')})`
 
 /** How far a timeline is through one of its pieces, from 0 to 1. */
 export const part = (t: number, from: number, to: number, curve?: (t: number) => number) => {

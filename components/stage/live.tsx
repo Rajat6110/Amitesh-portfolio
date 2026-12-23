@@ -43,7 +43,7 @@ export async function raise({ canvas, context, width, height, signal, patient, f
   const held = new Map<Painting, Print>()
   const fitting = (name: Painting) => held.get(name)?.cut === cutFor(viewOf(name), size.width, size.height)
   let wake = () => {}
-  let draw = (_seconds = 0) => {}
+  let draw = (_seconds = 0) => false
 
   const root = createRoot(canvas)
   signal.addEventListener('abort', () => {
@@ -71,12 +71,15 @@ export async function raise({ canvas, context, width, height, signal, patient, f
             const next = look(size.width, size.height, seconds)
             if (next?.moving) invalidate()
             // Without its painting, this view is still shown by the still picture.
-            if (!next || !fitting(next.painting)) return
+            const shown = next !== null && fitting(next.painting)
+            canvas.style.visibility = shown ? '' : 'hidden'
+            if (!shown) return false
             // While things move, slow devices draw fewer pixels. The last frame is always a sharp one.
             const ratio = pixels() * (next.moving ? pace.scale : 1)
             if (Math.abs(gl.getPixelRatio() - ratio) > 0.01) gl.setPixelRatio(ratio)
             show(world, camera, next, size, ratio)
             gl.render(world.root.parent!, camera)
+            return true
           }
           done(gl)
         }}
@@ -95,10 +98,9 @@ export async function raise({ canvas, context, width, height, signal, patient, f
   signal.throwIfAborted()
 
   const scene: Live = {
-    draw,
     wake,
     copy() {
-      draw()
+      if (!draw()) return null
       const copy = document.createElement('canvas')
       copy.width = canvas.width
       copy.height = canvas.height
