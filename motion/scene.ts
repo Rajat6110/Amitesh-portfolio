@@ -1,8 +1,8 @@
 import type { Mode } from '../components/site/nav.ts'
 import { poses, type Cut, type DesignRect, type Pose, type View } from '../three/terrain/frame.ts'
 import { restingState, type WorldState } from '../three/terrain/states.ts'
-import { mix, part } from './easing.ts'
-import { beats, descend, introAt, swing } from './intro.ts'
+import { mix, part, swing } from './easing.ts'
+import { beats, descend, introAt } from './intro.ts'
 
 /** A piece of movement with a beginning and an end, and how many seconds of it have passed. */
 export type Act = { name: 'intro' | 'sunrise' | 'nightfall' | 'signal'; t: number }

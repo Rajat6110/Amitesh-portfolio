@@ -35,6 +35,9 @@ function bezier([x1, y1, x2, y2]: Curve) {
   }
 }
 
+/** A gentle start and a gentle stop. */
+export const swing = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2
+
 export const ease = { ui: bezier(curves.ui), scene: bezier(curves.scene), turn: bezier(curves.turn) }
 
 /** A curve as the browser's own animations take it. */
