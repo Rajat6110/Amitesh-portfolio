@@ -185,7 +185,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
   )
 }
 
-/** Some sections leave room for the full header at their top, from the width in `data-rest` up. */
+/** Some sections leave room for the full header at their top, from the width in `data-rest` up. There, links lead to the very top. */
 function atSectionTop() {
   return [...document.querySelectorAll<HTMLElement>('[data-rest]')].some((element) => {
     const { top } = element.getBoundingClientRect()

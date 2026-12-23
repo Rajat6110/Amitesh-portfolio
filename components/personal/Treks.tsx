@@ -33,7 +33,7 @@ export function Treks({ treks, children }: { treks: Trek[]; children: ReactNode 
   }
 
   return (
-    <section id="treks" data-rest="1440" data-cream tabIndex={-1} aria-labelledby="treks-title" className="grid bg-cream lg:min-h-[min(100svh,75rem)] lg:grid-cols-[58.75%_1fr] min-[90rem]:grid-cols-[minmax(0,1fr)_max(41.25%,41rem)]">
+    <section id="treks" data-rest="1440" data-cream tabIndex={-1} aria-labelledby="treks-title" className="grid bg-cream lg:min-h-[min(100svh,75rem)] lg:grid-cols-[58.75%_1fr] min-[90rem]:-scroll-mt-20 min-[90rem]:grid-cols-[minmax(0,1fr)_max(41.25%,41rem)]">
       <div className="relative md:h-[80vw] md:overflow-hidden lg:h-auto lg:min-h-[50rem]">
         <div ref={panel} data-waiting={waiting || undefined} className="@container-size relative h-[22.5rem] overflow-hidden sm:h-[26rem] md:absolute md:inset-0 md:h-auto">
           <div
