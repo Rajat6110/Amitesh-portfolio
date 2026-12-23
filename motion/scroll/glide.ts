@@ -41,10 +41,11 @@ export function startGliding() {
     lenis = null
     if (!mouse.matches) return
     await afterIntro()
-    const { default: Lenis } = await import('lenis')
-    if (signal.aborted || lenis || !mouse.matches) return
+    // Without it the page scrolls the way the browser does it.
+    const loaded = await import('lenis').catch(() => null)
+    if (!loaded || signal.aborted || lenis || !mouse.matches) return
     const isWheel = wheelSense()
-    lenis = new Lenis({
+    lenis = new loaded.default({
       autoRaf: true,
       lerp: 0.125,
       virtualScroll({ event }) {

@@ -4,10 +4,22 @@ import { LazyMotion, MotionConfig } from 'motion/react'
 import type { ReactNode } from 'react'
 import { afterIntro, whenQuiet } from '@/lib/quiet'
 
+let here = false
+
+/** How something looks before it moves in. As long as Motion is not here, it has to be in place at once. */
+export const arriving = <T,>(look: T) => (here ? look : false)
+
 async function features() {
   await new Promise<void>(whenQuiet)
   await afterIntro()
-  return (await import('@/motion/moving')).default
+  try {
+    const { default: moving } = await import('@/motion/moving')
+    here = true
+    return moving
+  } catch {
+    // Without it everything still works, only without the movement.
+    return new Promise<never>(() => {})
+  }
 }
 
 /**

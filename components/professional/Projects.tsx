@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ButtonLink } from '@/components/ui/Button'
 import { Diagram } from '@/components/ui/Diagram'
-import { Moving } from '@/components/ui/Moving'
+import { arriving, Moving } from '@/components/ui/Moving'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { defaultFeatured, roles } from '@/content/roles'
 import type { Card } from '@/lib/cards'
@@ -148,7 +148,7 @@ function List({ projects, role }: { projects: Card[]; role: string | null }) {
                 key={project.slug}
                 layout="position"
                 layoutDependency={order.join()}
-                initial={{ opacity: 0 }}
+                initial={arriving({ opacity: 0 })}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{
