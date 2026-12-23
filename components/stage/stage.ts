@@ -9,9 +9,11 @@ import type { Act } from '@/motion/scene'
 export type Status = 'waiting' | 'live' | 'still'
 
 /** What the live scene lets the rest of the page do. */
-export type Live = { wake(): void; copy(): HTMLCanvasElement | null }
+export type Live = { wake(): void; copy(): HTMLCanvasElement | null; trail: Float32Array }
 
-type Playing = Act & { onFrame?: (t: number) => void; onEnd?: () => void }
+/** `from` skips the beginning. `onFrame` runs before each frame is drawn, `onEnd` with the last one. */
+type Listeners = { onFrame?: (t: number) => void; onEnd?: () => void }
+type Playing = Act & Listeners
 
 /** What the page knows. The live scene reads it once per frame, in look.ts. */
 export const now = {
@@ -48,9 +50,9 @@ export const stage = {
     live?.wake()
   },
   /** Plays one piece of movement. A new one replaces the one before it. */
-  play(name: Act['name'], onFrame?: (t: number) => void, onEnd?: () => void) {
-    if (!live) return onEnd?.()
-    now.act = { name, t: 0, onFrame, onEnd }
+  play(name: Act['name'], { from = 0, ...listeners }: Listeners & { from?: number } = {}) {
+    if (!live) return listeners.onEnd?.()
+    now.act = { name, t: from, ...listeners }
     live.wake()
   },
   /** Ends whatever is playing. The scene goes straight to its resting state. */
@@ -73,4 +75,6 @@ export const stage = {
   },
   /** A frozen copy of what the live scene shows, or nothing when it shows nothing. */
   copy: () => live?.copy() ?? null,
+  /** The steps of the trail, in the space of the mountain. */
+  trail: () => live?.trail ?? null,
 }

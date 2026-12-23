@@ -10,11 +10,14 @@ export const beats = {
   stream: 0.7,
   /** One bright point runs down the surface. */
   descent: 3,
+  /** It has reached the valley. */
+  valley: 4.7,
   /** The sun rises and rock fills in. */
   sunrise: 4.6,
   name: 5,
   /** Everything travels to its place on the home screen. */
   home: 6,
+  landed: 7.1,
   end: 7.2,
 }
 
@@ -46,12 +49,12 @@ export function introAt(t: number, cut: Cut, rect: DesignRect): { state: WorldSt
     wireEnd: solid + 0.17 * spread,
     solid,
     spark: part(t, 1.05, 1.4) * (1 - part(t, 2.6, 3.05)),
-    trail: part(t, beats.descent, 4.7, descend),
+    trail: part(t, beats.descent, beats.valley, descend),
     head: part(t, beats.descent - 0.25, beats.descent) * (1 - part(t, 4.65, 5.05)),
     sun: part(t, beats.sunrise, 5.9, swing),
   }
 
-  const landing = part(t, beats.home, beats.end - 0.1, ease.scene)
+  const landing = part(t, beats.home, beats.landed, ease.scene)
   // The camera comes down from above the data to the foot of the mountain, and looks up at sunrise.
   const down = 1 - part(t, 0.6, 3.5, swing)
   const lean = part(t, beats.sunrise, beats.home, swing) * (1 - landing)

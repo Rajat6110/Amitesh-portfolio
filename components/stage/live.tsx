@@ -99,6 +99,7 @@ export async function raise({ canvas, context, width, height, signal, patient, f
 
   const scene: Live = {
     wake,
+    trail: model.trail,
     copy() {
       if (!draw()) return null
       const copy = document.createElement('canvas')
