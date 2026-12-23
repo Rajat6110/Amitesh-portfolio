@@ -42,6 +42,10 @@ function openWindow(): { view: View; top: number } | null {
 export function look(width: number, height: number, passedTime: number): Look | null {
   const open = openWindow()
   if (!open) {
+    // Nobody can see it, so whatever was playing is over.
+    const { act } = now
+    now.act = null
+    act?.onEnd?.()
     running = false
     return null
   }

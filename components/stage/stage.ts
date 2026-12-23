@@ -9,7 +9,7 @@ import type { Act } from '@/motion/scene'
 export type Status = 'waiting' | 'live' | 'still'
 
 /** What the live scene lets the rest of the page do. */
-export type Live = { draw(): void; wake(): void; copy(): HTMLCanvasElement }
+export type Live = { wake(): void; copy(): HTMLCanvasElement | null }
 
 type Playing = Act & { onFrame?: (t: number) => void; onEnd?: () => void }
 
@@ -42,10 +42,9 @@ export const stage = {
     if (!live) stage.rest()
     watchers.forEach((watcher) => watcher())
   },
-  /** Called when the page changes. Draws at once, so the new page never shows the old mountain. */
+  /** Called when the page changes. The next frame is drawn before the new page is painted, so it never shows the old mountain. */
   open(path: string) {
     now.mode = modeOf(path)
-    live?.draw()
     live?.wake()
   },
   /** Plays one piece of movement. A new one replaces the one before it. */
