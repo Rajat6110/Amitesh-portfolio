@@ -6,6 +6,7 @@ import { contourAreas, contourPaths } from '@/lib/contours'
 import { descend, loss, start } from '@/lib/landscape'
 import { freeSide, toPath, walk } from '@/lib/route'
 import { featuredFor, filters, matches, orderGroups, orderProjects, projectsWith } from '@/lib/order'
+import { personalLine } from '@/lib/personal'
 
 const role = (id: string) => roles.find((r) => r.id === id)!
 
@@ -97,5 +98,17 @@ describe('the route on the trek map', () => {
     expect(freeSide(across, [100, 100])).toBe('left')
     expect(freeSide(across, [400, 104])).toBe('right')
     expect(freeSide(walk([[100, 100], [100, 600]]), [100, 100])).toBe('right')
+  })
+})
+
+describe('the first sentence of the personal side', () => {
+  it('is the approved one when everything is there', () => {
+    expect(personalLine({ books: 9, articles: 3, treks: 4 })).toBe('The books, half-written articles and long walks uphill that happen when the laptop is closed.')
+  })
+
+  it('only talks about what a visitor will find', () => {
+    expect(personalLine({ books: 9, articles: 0, treks: 4 })).toBe('The books and long walks uphill that happen when the laptop is closed.')
+    expect(personalLine({ books: 0, articles: 0, treks: 1 })).toBe('The long walks uphill that happen when the laptop is closed.')
+    expect(personalLine({ books: 0, articles: 0, treks: 0 })).toBe('The small apps I build for fun, when nobody is waiting for them.')
   })
 })

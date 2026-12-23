@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Books } from '@/components/personal/Books'
 import { Footer } from '@/components/personal/Footer'
 import { Hobbies, SideProjects } from '@/components/personal/Hobbies'
@@ -8,13 +8,20 @@ import { Writing } from '@/components/personal/Writing'
 import { articles } from '@/content/articles'
 import { books } from '@/content/books'
 import { hobbies } from '@/content/hobbies'
+import { profile } from '@/content/profile'
 import { treks } from '@/content/treks'
+import { pageMeta } from '@/lib/meta'
+import { personalLine } from '@/lib/personal'
 import { visible } from '@/lib/samples'
 
-export const metadata: Metadata = {
-  title: 'Personal',
-  description: 'The books, half-written articles and long walks uphill that happen when the laptop is closed.',
-}
+export const metadata: Metadata = pageMeta({
+  path: '/personal',
+  title: `The personal side of ${profile.name}`,
+  description: personalLine({ books: visible(books).length, articles: visible(articles).length, treks: visible(treks).length }),
+  share: { picture: 'personal', alt: 'Same mountain, day off. The mountain in warm daylight, under a clear apricot sky.' },
+})
+
+export const viewport: Viewport = { themeColor: '#ffc27d' }
 
 /** Sections without real entries are left out of the published site. See lib/samples.ts. */
 export default function Personal() {
