@@ -3,6 +3,7 @@ import { articles } from '@/content/articles'
 import { books } from '@/content/books'
 import { hobbies } from '@/content/hobbies'
 import { treks } from '@/content/treks'
+import { personalLine } from '@/lib/personal'
 import { visible } from '@/lib/samples'
 
 /** "3 climbed, 1 planned", without the parts that are zero. */
@@ -32,7 +33,7 @@ export function Home() {
           <span className="block sm:whitespace-nowrap">Same mountain, </span>
           <span className="block sm:whitespace-nowrap">day off.</span>
         </h1>
-        <p className="type-lede mt-5 max-w-[34rem] sm:mt-7">The books, half-written articles and long walks uphill that happen when the laptop is closed.</p>
+        <p className="type-lede mt-5 max-w-[34rem] sm:mt-7">{personalLine({ books: shelf.length, articles: desk.length, treks: log.length })}</p>
         <ul className="mt-auto grid grid-cols-2 gap-2.5 pt-16 sm:gap-3 lg:grid-cols-4 lg:gap-4">
           {cards.map((card) => (
             <li key={card.id}>

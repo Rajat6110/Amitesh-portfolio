@@ -19,8 +19,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: `${profile.name}, AI and machine learning engineer`, template: `%s, ${profile.name}` },
-  description: profile.sentence,
+  title: { default: profile.name, template: `%s, ${profile.name}` },
 }
 
 export const viewport: Viewport = { themeColor: '#0e0e0f', width: 'device-width', initialScale: 1 }

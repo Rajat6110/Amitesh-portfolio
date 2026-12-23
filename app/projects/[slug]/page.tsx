@@ -4,7 +4,9 @@ import { notFound } from 'next/navigation'
 import { ButtonLink } from '@/components/ui/Button'
 import { Diagram } from '@/components/ui/Diagram'
 import { Shot } from '@/components/ui/Shot'
+import { profile } from '@/content/profile'
 import { projects } from '@/content/projects'
+import { pageMeta } from '@/lib/meta'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -18,7 +20,13 @@ async function find({ params }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const project = await find(props)
-  return project ? { title: project.name, description: `${project.line}. ${project.problem}` } : {}
+  if (!project) return {}
+  return pageMeta({
+    path: `/projects/${project.slug}`,
+    title: `${project.name}, a project by ${profile.name}`,
+    description: `${project.line}. ${project.problem}`,
+    share: { picture: project.slug, alt: `${project.name}. ${project.line}. A dark mountain with a glowing trail.` },
+  })
 }
 
 export default async function CaseStudy(props: Props) {
