@@ -43,8 +43,8 @@ function Shelf({ title, books, hint }: { title: string; books: Book[]; hint: { t
 
   return (
     <div>
-      <h3 className="text-[1.5rem] font-semibold leading-tight">{title}</h3>
-      <div className="mt-3 flex flex-col gap-x-6 lg:mt-6 lg:flex-row lg:border-b-[14px] lg:border-[#7e2f1e]">
+      <h3 className="subheading type-sub">{title}</h3>
+      <div className="mt-3 flex flex-col gap-x-6 lg:mt-0 lg:flex-row lg:border-b-[14px] lg:border-[#7e2f1e]">
         {/* Books are measured in em, so a whole shelf shrinks together on smaller laptops. */}
         <ul className="flex shrink-0 flex-wrap items-end gap-x-1 max-lg:bg-[repeating-linear-gradient(180deg,transparent_0_300px,#7e2f1e_300px_314px,transparent_314px_338px)] lg:flex-nowrap xl:text-[length:clamp(0.8rem,1vw,1rem)]">
           {books.map((b) => {

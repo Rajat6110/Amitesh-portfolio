@@ -73,14 +73,14 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
         <Link
           href="/"
           className={cx(
-            'pointer-events-auto flex h-11 items-center text-[1.0625rem] font-[640] tracking-[-0.01em] [font-stretch:125%] transition-[opacity,visibility] duration-200 max-[23.4rem]:text-base sm:text-[1.125rem]',
+            'pointer-events-auto flex h-11 items-center text-[1.0625rem] font-[640] [font-stretch:125%] transition-[opacity,visibility] duration-200 max-[23.4rem]:text-base sm:text-[1.125rem]',
             hidden && 'nav:invisible nav:opacity-0',
           )}
         >
           Amitesh<span className="max-sm:sr-only">&nbsp;Soni</span>
         </Link>
 
-        <div className="flex items-center gap-2 nav:gap-9 max-[23.4rem]:gap-1">
+        <div className={cx('flex items-center gap-2 max-[23.4rem]:gap-1', personal ? 'nav:gap-6' : 'nav:gap-9')}>
           <nav
             aria-label="Sections"
             className={cx(
@@ -163,7 +163,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
             <a href={profile.resume} target="_blank" className="flex min-h-11 items-center text-accent-text">
               Resume
             </a>
-            <a href={`mailto:${profile.email}`} className="flex min-h-11 items-center">
+            <a href={`mailto:${profile.email}`} className="flex min-h-11 min-w-11 items-center">
               Email
             </a>
             <a href={profile.github.href} className="flex min-h-11 items-center">

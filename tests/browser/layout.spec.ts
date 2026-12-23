@@ -58,3 +58,38 @@ for (const width of [1024, 1152, 1280, 1440, 1600, 1920, 2560]) {
     }
   })
 }
+
+test('the chosen trek is never hidden and no name on the map is cut', async ({ page }) => {
+  await page.goto('/personal')
+  for (const width of [320, 375, 430, 640, 768, 900, 1024, 1180, 1280, 1440, 1600, 1920, 2560]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const pin of await page.locator('.trek-map button').all()) {
+      await pin.focus()
+      await expect(pin).toHaveAttribute('aria-pressed', 'true')
+      await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
+      const problems = await page.evaluate(() => {
+        const map = document.querySelector('.trek-map')!
+        const panel = map.parentElement!.getBoundingClientRect()
+        const photo = document.querySelector('#treks figure')!.getBoundingClientRect()
+        const inside = (b: DOMRect) => b.left >= panel.left && b.right <= panel.right && b.top >= panel.top && b.bottom <= panel.bottom
+        const outside = (b: DOMRect) => b.right < panel.left || b.left > panel.right || b.bottom < panel.top || b.top > panel.bottom
+        const found: string[] = []
+        const whole = map.getBoundingClientRect()
+        if (whole.left > panel.left + 1 || whole.right < panel.right - 1 || whole.top > panel.top + 1 || whole.bottom < panel.bottom - 1) found.push('the map ends inside its panel')
+        for (const button of map.querySelectorAll('button')) {
+          const name = button.querySelector('span')!
+          if (button.getAttribute('aria-pressed') === 'true') {
+            const tent = button.querySelector('path')!.getBoundingClientRect()
+            const covered = tent.right > photo.left && tent.left < photo.right && tent.bottom > photo.top && tent.top < photo.bottom
+            if (!inside(tent) || covered) found.push(`${name.textContent} is hidden`)
+          } else if (!name.matches('.sr-only') && getComputedStyle(name).opacity !== '0' && name.offsetWidth > 1) {
+            const box = name.getBoundingClientRect()
+            if (!inside(box) && !outside(box)) found.push(`${name.textContent} is cut`)
+          }
+        }
+        return found
+      })
+      expect(problems, `${await pin.textContent()} at ${width}`).toEqual([])
+    }
+  }
+})

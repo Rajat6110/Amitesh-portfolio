@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { useRole } from '@/lib/role'
 import { cx } from '@/lib/cx'
 import type { Mode } from './nav'
@@ -8,9 +9,10 @@ import type { Mode } from './nav'
 /** Two links, so it works with the keyboard, the back button and without JavaScript. */
 export function ModeSwitch({ mode, tinted = false, className }: { mode: Mode; tinted?: boolean; className?: string }) {
   const role = useRole()
+  const path = usePathname()
   const sides = [
-    { mode: 'professional', label: 'Professional', href: role ? `/?role=${role}` : '/' },
-    { mode: 'personal', label: 'Personal', href: '/personal' },
+    { mode: 'professional', label: 'Professional', page: '/', href: role ? `/?role=${role}` : '/' },
+    { mode: 'personal', label: 'Personal', page: '/personal', href: '/personal' },
   ] as const
 
   return (
@@ -28,9 +30,9 @@ export function ModeSwitch({ mode, tinted = false, className }: { mode: Mode; ti
           <Link
             key={side.mode}
             href={side.href}
-            aria-current={active ? 'page' : undefined}
+            aria-current={active ? (path === side.page ? 'page' : 'true') : undefined}
             className={cx(
-              'flex h-9 items-center rounded-full px-[11px] transition-colors duration-200 ease-ui max-[23.4rem]:px-2 sm:h-[41px] sm:px-[18px]',
+              'relative flex h-9 items-center rounded-full px-[11px] after:absolute after:inset-x-0 after:-inset-y-1 after:content-[""] transition-colors duration-200 ease-ui max-[23.4rem]:px-2 sm:h-[41px] sm:px-[18px]',
               mode === 'professional'
                 ? active
                   ? 'bg-paper text-[#161617]'

@@ -107,28 +107,40 @@
 
 /* ---------- type ---------- */
 
+/* Three widths of the same typeface: titles, small headings, strong labels. */
 @utility heading {
   font-weight: 640;
   font-stretch: 125%;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.035em;
   line-height: 1.02;
   text-wrap: balance;
+}
+@utility subheading {
+  font-weight: 640;
+  font-stretch: 112%;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+@utility strong-label {
+  font-weight: 640;
+  font-stretch: 102%;
 }
 @utility type-hero {
   font-size: clamp(2rem, 11vw, 4rem);
   @media (width >= 40rem) {
-    font-size: clamp(3.5rem, 6vw, 7.5rem);
+    font-size: clamp(3.5rem, 6.125vw, 7.65rem);
   }
 }
-/* 66px at the approved width of 1600. */
+/* 68px at the approved width of 1600. */
 @utility type-section {
-  font-size: clamp(2.125rem, 1.1rem + 3.03vw, 5rem);
+  font-size: clamp(2.125rem, 1.1rem + 3.15vw, 5rem);
 }
 @utility type-title {
   font-size: clamp(1.625rem, 1.32rem + 1.35vw, 2.75rem);
 }
 @utility type-sub {
-  font-size: clamp(1.1875rem, 1.1rem + 0.35vw, 1.375rem);
+  font-size: clamp(1.25rem, 1.1rem + 0.4vw, 1.5rem);
 }
 @utility type-lede {
   font-size: clamp(1.125rem, 1.03rem + 0.4vw, 1.3125rem);
@@ -213,10 +225,43 @@
 /* ---------- trek map ---------- */
 
 /* Brings the chosen pin to the same spot, without ever showing the edge of the map. */
+/* The map moves until the chosen pin rests in view. Its width keeps the whole walk inside the panel. */
 .trek-map {
-  --rest: 60cqh;
-  transform: translate(clamp(50cqw - 1500px, var(--x), -50cqw), clamp(100cqh - var(--rest) - 1400px, var(--y), -1 * var(--rest)));
-  @media (width >= 64rem) {
+  --wide: max(min(214cqw, 800px), 118cqw);
+  --rest: 4rem;
+  top: var(--rest);
+  width: var(--wide);
+  max-width: none;
+  transform: translate(clamp(50cqw - 100%, var(--x), -50cqw), clamp(100cqh - var(--rest) - 100%, var(--y), -1 * var(--rest)));
+  @media (width >= 48rem) {
+    --wide: max(163cqw, 107.2cqh);
     --rest: 36cqh;
+  }
+  @media (width >= 64rem) {
+    --wide: max(110cqh, 118cqw);
+    --rest: 45cqh;
+  }
+  @media (width >= 80rem) {
+    --wide: max(1500px, 118cqw, 107.2cqh);
+    --rest: 36cqh;
+  }
+}
+
+/* A pin's name sits beside it. It changes sides where the panel ends too soon, and goes when its pin is out of sight. */
+.pin-name:not(.sr-only) {
+  @media (width >= 64rem) {
+    --off: var(--away) * var(--wide);
+    --tight: max(0, sign(150px - 50cqw + var(--off)));
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    opacity: min(sign(50cqw - var(--off)), sign(50cqw + var(--off)));
+    transform: translateX(26px);
+    transform: translateX(calc(26px - var(--tight) * (100% + 52px)));
+    &[data-side='left'] {
+      --tight: max(0, sign(150px - 50cqw - var(--off)));
+      transform: translateX(calc(-100% - 26px));
+      transform: translateX(calc(-100% - 26px + var(--tight) * (100% + 52px)));
+    }
   }
 }

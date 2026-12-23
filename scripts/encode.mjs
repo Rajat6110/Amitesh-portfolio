@@ -1,10 +1,12 @@
 // Makes the web versions of every picture: node scripts/encode.mjs [scenes|work|core]
 // Dark skies band easily, so the scenes are saved as 10-bit AVIF with a WebP fallback.
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
+// A scene is skipped when its web version is newer than the still it comes from.
+import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
+const fresh = (to, from) => existsSync(to) && statSync(to).mtimeMs > statSync(from).mtimeMs
 const only = process.argv[2]
 
 const widths = {
@@ -20,13 +22,17 @@ async function scenes() {
     const name = file.slice(0, -4)
     const sizes = widths[name.split('-').at(-1)]
     if (!sizes) continue
+    const still = `${root}.cache/stills/${file}`
+    const add = (ending, make) => {
+      const to = `${root}public/scenes/${name}-${ending}`
+      if (!fresh(to, still)) jobs.push(() => make().toFile(to))
+    }
     for (const w of sizes) {
-      const image = () => sharp(`${root}.cache/stills/${file}`).resize(w, null, { kernel: 'lanczos3' })
       const quality = w > 2000 ? 68 : 74
-      jobs.push(() => image().avif({ quality, effort: 5, bitdepth: 10, chromaSubsampling: '4:4:4' }).toFile(`${root}public/scenes/${name}-${w}.avif`))
+      add(`${w}.avif`, () => sharp(still).resize(w, null, { kernel: 'lanczos3' }).avif({ quality, effort: 5, bitdepth: 10, chromaSubsampling: '4:4:4' }))
     }
     const fallback = sizes[Math.min(1, sizes.length - 1)]
-    jobs.push(() => sharp(`${root}.cache/stills/${file}`).resize(fallback).webp({ quality: 88, smartSubsample: true }).toFile(`${root}public/scenes/${name}-${fallback}.webp`))
+    add(`${fallback}.webp`, () => sharp(still).resize(fallback).webp({ quality: 88, smartSubsample: true }))
   }
   await run(jobs)
 }

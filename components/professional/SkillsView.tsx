@@ -90,7 +90,7 @@ export function SkillsView({ skills, names, groups, children }: Props) {
               key={group.id}
               style={place(group.at)}
               className={cx(
-                'heading pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[clamp(1rem,1.36vw,1.625rem)] !tracking-[-0.01em] transition-opacity duration-200 [text-shadow:0_1px_12px_#0e0e0f,0_0_4px_#0e0e0f]',
+                'subheading pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[clamp(1.125rem,1.46vw,1.75rem)] transition-opacity duration-200 [text-shadow:0_1px_12px_#0e0e0f,0_0_4px_#0e0e0f]',
                 role && !role.skills.slice(0, 2).includes(group.id) && 'opacity-55',
               )}
             >
@@ -144,7 +144,7 @@ function ListGroup({ group, skills, active, choose }: { group: Group; skills: Sh
   const open = skills.find((s) => s.id === active)
   return (
     <div className="grid gap-x-10 gap-y-3 border-t border-line py-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)]">
-      <h3 className="heading type-sub !leading-snug">{group.name}</h3>
+      <h3 className="subheading type-sub">{group.name}</h3>
       <div>
         <ul className="-mx-2 flex flex-wrap gap-x-2">
           {[...skills]

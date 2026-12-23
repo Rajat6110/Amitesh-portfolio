@@ -43,7 +43,7 @@ function Featured({ project, place, total }: { project: Card; place: number; tot
             Featured project, {place} of {total}
           </p>
           <h3 id={`${project.slug}-title`} className="heading type-section mt-5">
-            <Link href={`/projects/${project.slug}`} className="hover:text-accent">
+            <Link href={`/projects/${project.slug}`} className="-my-1 inline-block py-1 hover:text-accent">
               {project.name}
             </Link>
           </h3>
@@ -115,7 +115,7 @@ function List({ projects }: { projects: Card[] }) {
               href={`/projects/${project.slug}`}
               className="group grid gap-x-8 gap-y-1 bg-ground/70 py-4 transition-colors duration-200 ease-ui hover:bg-raised lg:min-h-[4.3rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.62fr)_9.5rem] lg:items-center lg:py-3"
             >
-              <span className="heading type-sub !leading-tight transition-[translate,color] duration-200 ease-ui group-hover:text-accent lg:group-hover:translate-x-4">{project.name}</span>
+              <span className="subheading type-sub transition-[translate,color] duration-200 ease-ui group-hover:text-accent lg:group-hover:translate-x-4">{project.name}</span>
               <span className="text-[#d3d2d1]">{project.line}</span>
               <span className="type-small text-quiet max-sm:hidden lg:text-right lg:text-[1.0625rem] lg:group-hover:-translate-x-4 lg:transition-transform lg:duration-200 lg:ease-ui">{project.category}</span>
             </Link>

@@ -36,7 +36,7 @@ function Scene() {
     <div className="relative hidden w-full bg-ground pb-[clamp(0px,(1600px-100vw)*0.36,13rem)] lg:block">
       <div className="relative aspect-[16/10] max-h-[75rem] w-full">
         <Slope />
-        <p className="absolute right-[3.4%] top-[23.4%] text-[1.1875rem] font-semibold">{experience.next}</p>
+        <p className="absolute right-[3.4%] top-[23.4%] strong-label text-[1.1875rem]">{experience.next}</p>
 
         <ol>
           {camps.map((c, i) => {
@@ -58,7 +58,7 @@ function Scene() {
                 >
                   {!above && <Tent lit={on} />}
                   <span className={cx('block whitespace-nowrap pl-[5px]', above && (on ? 'sr-only' : '[text-shadow:0_1px_10px_#0e0e0f]'))}>
-                    <span className={cx('block text-[clamp(1.0625rem,1.43vw,1.4375rem)] font-semibold leading-snug transition-colors duration-200 group-hover:text-accent', on && 'text-accent')}>{c.role}</span>
+                    <span className={cx('block strong-label text-[clamp(1.0625rem,1.43vw,1.4375rem)] leading-snug transition-colors duration-200 group-hover:text-accent', on && 'text-accent')}>{c.role}</span>
                     <span className="block text-[clamp(0.875rem,1vw,1rem)] leading-[1.45] text-[#c4c3c2]">{c.place.split(',')[0]}</span>
                     <span className="block text-[clamp(0.875rem,1vw,1rem)] leading-[1.45] text-[#c4c3c2]">{c.dates}</span>
                   </span>
@@ -100,7 +100,7 @@ function Trail() {
 function CampDetails({ camp }: { camp: Camp }) {
   return (
     <>
-      <h3 className="heading text-[clamp(1.25rem,1.75vw,1.75rem)] !leading-tight">{camp.role}</h3>
+      <h3 className="subheading text-[clamp(1.375rem,1.875vw,1.875rem)]">{camp.role}</h3>
       <div className="mt-2 flex flex-wrap justify-between gap-x-5 text-[#56524f]">
         <p>{camp.place}</p>
         <p>{camp.dates}</p>

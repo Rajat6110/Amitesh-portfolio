@@ -3,6 +3,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react'
 import type { Trek } from '@/content/types'
 import { cx } from '@/lib/cx'
+import { freeSide, toPath, walk } from '@/lib/route'
 
 /** The size of /patterns/trek-map.svg. */
 const map = { width: 1500, height: 1400 }
@@ -12,35 +13,52 @@ const metres = (altitude: number) => `${altitude.toLocaleString('en-US')} m`
 export function Treks({ treks, children }: { treks: Trek[]; children: ReactNode }) {
   const [chosen, setChosen] = useState(0)
   const trek = treks[chosen]!
-  const [x, y] = on(trek.at)
+  // A planned trek has a pin, but nobody has walked there yet.
+  const walked = walk(treks.filter((t) => !t.planned).map((t) => on(t.at)))
 
   return (
-    <section id="treks" data-rest="1440" data-cream tabIndex={-1} aria-labelledby="treks-title" className="grid bg-cream lg:min-h-svh lg:grid-cols-[58.75%_1fr]">
-      <div className="@container-size relative h-[34rem] overflow-hidden lg:h-auto lg:min-h-[50rem]">
-        <div
-          className="trek-map absolute left-1/2 top-[60%] transition-transform duration-200 ease-ui lg:top-[36%]"
-          style={{ width: map.width, height: map.height, '--x': `${-x}px`, '--y': `${-y}px` } as CSSProperties}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/patterns/trek-map.svg" alt="" width={map.width} height={map.height} loading="lazy" className="size-full" />
-          <svg viewBox={`0 0 ${map.width} ${map.height}`} className="absolute inset-0 size-full" fill="none" aria-hidden>
-            <path d={route(treks.map((t) => on(t.at)))} stroke="#2a1512" strokeWidth="4" strokeDasharray="12 8" />
-          </svg>
-          {treks.map((t, i) => {
-            const [left, top] = on(t.at)
-            const active = i === chosen
-            return (
-              <button key={t.name} type="button" aria-pressed={active} onClick={() => setChosen(i)} className="group absolute flex -translate-x-[22px] -translate-y-[29px] items-center gap-1 text-left" style={{ left, top }}>
-                <svg viewBox="0 0 44 44" className="size-11 shrink-0" aria-hidden>
-                  <path d="M22 9.5 36.5 35h-29Z" fill={active ? '#d8401f' : t.planned ? '#fff4e6' : '#2a1512'} stroke={t.planned && !active ? '#2a1512' : '#ffffff'} strokeWidth="3.5" strokeLinejoin="miter" />
-                </svg>
-                <span className={cx('whitespace-nowrap text-[1.0625rem] leading-[1.35] [text-shadow:0_0_5px_#fff4e6,0_0_5px_#fff4e6]', active || t.planned ? 'sr-only' : 'max-lg:sr-only')}>
-                  <span className="block font-semibold group-hover:underline">{t.name}</span>
-                  <span className="italic-alt block">{t.planned || !t.altitude ? 'Planned' : metres(t.altitude)}</span>
-                </span>
-              </button>
-            )
-          })}
+    <section id="treks" data-rest="1440" data-cream tabIndex={-1} aria-labelledby="treks-title" className="grid bg-cream lg:min-h-[min(100svh,75rem)] lg:grid-cols-[58.75%_1fr] min-[90rem]:grid-cols-[minmax(0,1fr)_max(41.25%,41rem)]">
+      <div className="relative md:h-[80vw] md:overflow-hidden lg:h-auto lg:min-h-[50rem]">
+        <div className="@container-size relative h-[22.5rem] overflow-hidden sm:h-[26rem] md:absolute md:inset-0 md:h-auto">
+          <div
+            className="trek-map absolute left-1/2 transition-transform duration-200 ease-ui"
+            style={{ aspectRatio: map.width / map.height, '--x': `${-trek.at[0]}%`, '--y': `${-trek.at[1]}%` } as CSSProperties}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/patterns/trek-map.svg" alt="" width={map.width} height={map.height} loading="lazy" className="size-full" />
+            <svg viewBox={`0 0 ${map.width} ${map.height}`} className="absolute inset-0 size-full" fill="none" aria-hidden>
+              <path d={toPath(walked)} stroke="#2a1512" strokeWidth="4" strokeDasharray="12 8" vectorEffect="non-scaling-stroke" />
+            </svg>
+            {treks.map((t, i) => {
+              const active = i === chosen
+              const side = freeSide(walked, on(t.at))
+              const away = (t.at[0] - trek.at[0]) / 100
+              return (
+                <button
+                  key={t.name}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setChosen(i)}
+                  // Focus brings a pin out from under the photo.
+                  onFocus={() => setChosen(i)}
+                  className="group absolute -translate-x-1/2 -translate-y-[29px] text-left"
+                  style={{ left: `${t.at[0]}%`, top: `${t.at[1]}%` }}
+                >
+                  <svg viewBox="0 0 44 44" className="size-11 shrink-0" aria-hidden>
+                    <path d="M22 9.5 36.5 35h-29Z" fill={active ? '#d8401f' : t.planned ? '#fff4e6' : '#2a1512'} stroke={t.planned && !active ? '#2a1512' : '#ffffff'} strokeWidth="3.5" strokeLinejoin="miter" />
+                  </svg>
+                  <span
+                    data-side={side}
+                    className={cx('pin-name whitespace-nowrap text-[1.0625rem] leading-[1.35] [text-shadow:0_0_5px_#fff4e6,0_0_5px_#fff4e6]', active || t.planned ? 'sr-only' : 'max-lg:sr-only')}
+                    style={{ '--away': away } as CSSProperties}
+                  >
+                    <span className="block font-semibold group-hover:underline">{t.name}</span>
+                    <span className="italic-alt block">{t.planned || !t.altitude ? 'Planned' : metres(t.altitude)}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         </div>
         <Photo trek={trek} />
       </div>
@@ -73,26 +91,13 @@ export function Treks({ treks, children }: { treks: Trek[]; children: ReactNode 
   )
 }
 
-/** A smooth walk through every pin. */
-function route(points: [number, number][]): string {
-  const r = Math.round
-  return points
-    .map(([x, y], i) => {
-      if (i === 0) return `M${r(x)} ${r(y)}`
-      const [px, py] = points[i - 1]!
-      const swing = (i % 2 ? -1 : 1) * 0.36 * Math.hypot(x - px, y - py)
-      return `C${r(px + swing * 0.3)} ${r(py + (y - py) * 0.42)} ${r(x + swing)} ${r(y - (y - py) * 0.42)} ${r(x)} ${r(y)}`
-    })
-    .join('')
-}
-
 function Photo({ trek }: { trek: Trek }) {
   const picture = trek.photo ?? (trek.sample && !trek.planned ? { src: '/scenes/day-wide-1280.avif', alt: '' } : null)
   return (
-    <figure aria-live="polite" className="absolute right-[4.6%] top-6 w-[min(19.4rem,72%)] rotate-2 bg-white p-3 pb-4 shadow-[0_18px_40px_-10px_#2a151280] lg:top-[10.8%]">
+    <figure aria-live="polite" className="relative -mt-12 ml-auto mr-[4.6%] w-[min(19.4rem,72%)] rotate-2 bg-white p-3 pb-4 shadow-[0_18px_40px_-10px_#2a151280] md:absolute md:right-0 md:top-6 md:mt-0 lg:top-[10.8%]">
       {picture && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={picture.src} alt={picture.alt} width={568} height={440} loading="lazy" className="aspect-[1.29] w-full object-cover object-[78%_60%] max-lg:aspect-[2]" />
+        <img src={picture.src} alt={picture.alt} width={568} height={440} loading="lazy" className="aspect-[1.29] w-full object-cover object-[78%_60%] max-xl:aspect-[2]" />
       )}
       <figcaption className={picture ? 'mt-3' : 'p-2'}>
         <span className="block text-[1.1875rem] font-semibold leading-snug">

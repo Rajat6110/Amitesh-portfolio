@@ -1,6 +1,21 @@
-# Step 1: plan
+# Plan
 
-Status: waiting for approval. No site code has been written yet.
+Approved. The site is built in the six steps of the brief, and work stops for a review after steps 1, 3 and 5.
+
+| Step | What | State |
+|---|---|---|
+| 1 | Plan and content check | Done, approved |
+| 2 | Content files, layout, header, switch, every section, without animation | Done |
+| 3 | Every screen size, keyboard and screen reader support | Done, waiting for review |
+| 4 | The mountain as a live 3D scene, with the still pictures as the fallback | Next |
+| 5 | Intro, trail, scroll scenes and the switch from night to day | After 4 |
+| 6 | Speed, titles and social images, sitemap, last tests, README | After 5 |
+
+What changed since the plan was approved:
+
+- The `reference/` folder never arrived, so the mountain was rebuilt from the approved images (`three/terrain`, `scripts/terrain`).
+- The filter "Deployed with customers" from the design became "Live now", because no project listed here runs at a paying customer.
+- Skills and Certifications are two sections, as in the approved header.
 
 ## 1. What the site has to do
 
