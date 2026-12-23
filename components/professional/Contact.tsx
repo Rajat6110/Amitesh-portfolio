@@ -2,15 +2,15 @@
 
 import { useState } from 'react'
 import { buttonLook, ButtonLink } from '@/components/ui/Button'
-import { Scene } from '@/components/ui/Scene'
+import { MountainView } from '@/components/ui/Scene'
 import { profile } from '@/content/profile'
 import { cx } from '@/lib/cx'
 
 export function Contact() {
   return (
-    <section id="contact" tabIndex={-1} aria-labelledby="contact-title" className="full-screen relative isolate flex flex-col overflow-hidden">
-      <Scene name="summit" tablet={false} alt="The view from the summit before sunrise: a sea of clouds with peaks above it, and the orange trail reaching the top." className="absolute inset-0 -z-10" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#0e0e0f_0%,#0e0e0f99_14%,#0e0e0f66_45%,transparent_64%,transparent_76%,#0e0e0fb3_100%)] lg:bg-[linear-gradient(180deg,#0e0e0f_0%,transparent_16%,transparent_80%,#0e0e0f8c_100%),radial-gradient(56%_60%_at_16%_42%,#0e0e0f8c_0%,transparent_100%)]" />
+    <section id="contact" data-window="summit" tabIndex={-1} aria-labelledby="contact-title" className="full-screen relative isolate flex flex-col overflow-hidden">
+      <MountainView name="summit" tablet={false} alt="The view from the summit before sunrise: a sea of clouds with peaks above it, and the orange trail reaching the top." />
+      <div aria-hidden className="shade-summit absolute inset-0 -z-10" />
 
       <div className="wrap flex grow flex-col pb-8 pt-28 lg:pt-[17svh]">
         <h2 id="contact-title" className="heading type-hero !leading-none">

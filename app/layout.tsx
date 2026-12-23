@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Header } from '@/components/site/Header'
+import { Stage } from '@/components/stage/Stage'
 import type { NavLink } from '@/components/site/nav'
 import { articles } from '@/content/articles'
 import { books } from '@/content/books'
@@ -32,6 +33,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${archivo.variable} ${archivoItalic.variable} ${archivoNarrow.variable} ${archivoRupee.variable}`}>
       <body>
+        <Stage />
         <Header personalNav={personalNav} />
         {children}
       </body>

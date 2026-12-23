@@ -167,6 +167,52 @@
   min-height: 100svh;
 }
 
+/* The live mountain, behind everything. It covers the largest screen a phone can have, so nothing jumps when the address bar hides. */
+@layer components {
+  .stage {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 100vh;
+    height: 100lvh;
+    pointer-events: none;
+    canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+  }
+  /* The live scene starts with the same picture, so the still one can fade away unseen. */
+  [data-still] {
+    transition: opacity 0.4s var(--ease-ui);
+  }
+  html[data-live~='night'] [data-still='night'],
+  html[data-live~='day'] [data-still='day'],
+  html[data-live~='summit'] [data-still='summit'] {
+    opacity: 0;
+  }
+}
+
+/* Darkens the picture where words stand on it. On wide screens it stops above the data points, so they stay bright.
+   Every fade has a soft start, because a sudden one shows as a line across the glowing sky. */
+@layer components {
+  .shade-home {
+    background: linear-gradient(180deg, #0e0e0fd9 0%, #0e0e0f73 36%, #0e0e0f26 47%, transparent 58%, transparent 62%, #0e0e0f14 72%, #0e0e0f4d 84%, #0e0e0fb8 100%);
+    @media (width >= 64rem) {
+      background:
+        radial-gradient(60% 46% at 18% 38%, #0e0e0f94 0%, #0e0e0f7a 25%, #0e0e0f38 62%, #0e0e0f0f 86%, transparent 100%),
+        linear-gradient(180deg, transparent 70%, #0e0e0f0a 78%, #0e0e0f26 86%, #0e0e0f57 94%, #0e0e0f8c 100%);
+    }
+  }
+  .shade-summit {
+    background: linear-gradient(180deg, #0e0e0f 0%, #0e0e0f99 14%, #0e0e0f66 45%, #0e0e0f1f 56%, transparent 66%, transparent 72%, #0e0e0f1f 82%, #0e0e0fb3 100%);
+    @media (width >= 64rem) {
+      background:
+        linear-gradient(180deg, #0e0e0f 0%, #0e0e0f99 6%, #0e0e0f33 12%, transparent 20%, transparent 74%, #0e0e0f1a 84%, #0e0e0f8c 100%),
+        radial-gradient(56% 60% at 16% 42%, #0e0e0f8c 0%, #0e0e0f73 25%, #0e0e0f33 62%, #0e0e0f0f 86%, transparent 100%);
+    }
+  }
+}
+
 /* Contour lines are the only background pattern. */
 @utility contours {
   background-image: url('/patterns/contours.svg');

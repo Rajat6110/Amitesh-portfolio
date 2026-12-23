@@ -29,7 +29,7 @@ export default async function CaseStudy(props: Props) {
   const [first, ...rest] = shots
 
   return (
-    <div data-mode="professional" className="bg-ground text-text">
+    <div data-mode="professional" className="relative bg-ground text-text">
       <main id="content" tabIndex={-1}>
         <header className="contours border-b border-line/60">
           <div className="wrap pb-14 pt-28 lg:pb-20 lg:pt-36">

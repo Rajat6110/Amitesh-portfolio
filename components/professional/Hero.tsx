@@ -1,7 +1,7 @@
 'use client'
 
 import { ButtonLink } from '@/components/ui/Button'
-import { Scene } from '@/components/ui/Scene'
+import { MountainView } from '@/components/ui/Scene'
 import { profile } from '@/content/profile'
 import { roles } from '@/content/roles'
 import { cx } from '@/lib/cx'
@@ -12,18 +12,13 @@ export function Hero() {
   const role = roles.find((r) => r.id === current)
 
   return (
-    <section aria-labelledby="hero-title" className="full-screen relative isolate flex flex-col overflow-hidden">
-      <Scene
+    <section data-window="home" aria-labelledby="hero-title" className="full-screen relative isolate flex flex-col overflow-hidden">
+      <MountainView
         priority
         name="night"
         alt="A mountain before dawn. On the left it is made of points of data, in the middle of a wireframe, and at the top of solid rock in the first sunlight. An orange trail climbs to the summit."
-        className="absolute inset-0 -z-10"
       />
-      {/* Keeps the words readable. On wide screens it stops above the data points, so they stay bright. */}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#0e0e0fd9_0%,#0e0e0f73_36%,transparent_54%,transparent_66%,#0e0e0fb8_100%)] lg:bg-[radial-gradient(60%_46%_at_18%_38%,#0e0e0f94_0%,transparent_100%),linear-gradient(180deg,transparent_84%,#0e0e0f8c_100%)]"
-      />
+      <div aria-hidden className="shade-home absolute inset-0 -z-10" />
 
       <div className="wrap flex grow flex-col pb-7 pt-24 sm:pb-11 nav:pt-[max(8rem,14.9svh)]">
         <h1 id="hero-title" className="heading type-hero !leading-none">

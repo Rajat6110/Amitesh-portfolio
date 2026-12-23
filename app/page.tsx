@@ -11,7 +11,7 @@ import { toCard } from '@/lib/cards'
 
 export default function Professional() {
   return (
-    <div data-mode="professional" className="bg-ground text-text">
+    <div data-mode="professional" className="relative text-text">
       <AltitudeLine />
       <main id="content" tabIndex={-1}>
         <Hero />

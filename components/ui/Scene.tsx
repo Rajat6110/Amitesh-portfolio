@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { cx } from '@/lib/cx'
 
 /**
@@ -52,8 +53,21 @@ export function Scene({
         fetchPriority={priority ? 'high' : undefined}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
-        className={cx('size-full object-cover', className)}
+        className={cx('object-cover', className)}
       />
     </picture>
+  )
+}
+
+/**
+ * A section's view on the mountain. The live scene takes over once it is ready. The section itself needs data-window.
+ * The first picture on a page stays in place while the section moves over it, exactly like the live scene.
+ * One further down moves with its section, because a browser would load a fixed picture right away.
+ */
+export function MountainView({ priority, ...props }: Pick<ComponentProps<typeof Scene>, 'name' | 'alt' | 'tablet' | 'priority'>) {
+  return (
+    <div data-still={props.name} className="absolute inset-0 -z-10 [clip-path:inset(0)]">
+      <Scene {...props} priority={priority} className={priority ? 'fixed inset-x-0 top-0 h-lvh w-full print:absolute print:h-full' : 'size-full'} />
+    </div>
   )
 }
