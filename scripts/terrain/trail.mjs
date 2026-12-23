@@ -8,13 +8,30 @@ const SCREEN_PATH = [
   [1062, 811], [1112, 836], [1310, 918], [1382, 942], [1432, 1000], [1470, 1060], [1500, 1130],
 ]
 
+/** The ground behind a point of the drawing. The drawn summit can lie a hair above the finished one: then look a little lower. */
 function hit(grid, sx, sy) {
-  for (let d = 1.2; d < 16; d += 0.004) {
-    const x = ((sx - cx) / focal) * d
-    const y = scene.eye - ((sy - cy) / focal) * d
-    if (grid.at(x, d) >= y) return [x, d]
+  for (let down = 0; down <= 12; down++)
+    for (let d = 1.2; d < 16; d += 0.004) {
+      const x = ((sx - cx) / focal) * d
+      const y = scene.eye - ((sy + down - cy) / focal) * d
+      if (grid.at(x, d) >= y) return [x, d]
+    }
+  throw new Error(`There is no ground at ${sx}, ${sy}`)
+}
+
+/** Uphill from a place, until nothing next to it is higher. */
+function uphill(grid, start) {
+  let best = start
+  for (let last = null; best !== last; ) {
+    last = best
+    const [x, d] = last
+    for (let dj = -1; dj <= 1; dj++)
+      for (let di = -1; di <= 1; di++) {
+        const place = [x + di * grid.cell, d + dj * grid.cell]
+        if (grid.at(...place) > grid.at(...best)) best = place
+      }
   }
-  return null
+  return best
 }
 
 /**
@@ -38,7 +55,8 @@ export function layTrail(full) {
           break
         }
     }
-  const stops = SCREEN_PATH.map(([sx, sy]) => hit(full, sx, sy)).filter(Boolean)
+  const [top, ...below] = SCREEN_PATH.map(([sx, sy]) => hit(full, sx, sy))
+  const stops = [uphill(full, top), ...below]
   const path = []
   for (let s = 0; s < stops.length - 1; s++) {
     const [a, b] = [stops[s], stops[s + 1]].map(([x, d]) => Math.round(grid.j(d)) * nx + Math.round(grid.i(x)))
@@ -80,6 +98,7 @@ export function layTrail(full) {
     for (let k = b; k !== -1 && k !== a; k = from[k]) leg.push(k)
     path.push(...leg.reverse().map((k) => [grid.x(k % nx), grid.d(Math.floor(k / nx))]))
   }
+  path[0] = stops[0]
   let line = path
   for (let pass = 0; pass < 14; pass++)
     line = line.map((p, i) => {

@@ -125,6 +125,15 @@ describe('the points', () => {
   })
 })
 
+test('the trail begins on top of its peak: nothing around it is higher', () => {
+  const [x, y, d] = whole.trail
+  for (const away of [0.04, 0.08, 0.15, 0.25, 0.4])
+    for (let turn = 0; turn < 24; turn++) {
+      const angle = (turn / 24) * Math.PI * 2
+      expect(heightAt(whole, x! + Math.cos(angle) * away, d! + Math.sin(angle) * away)).toBeLessThan(y! + 0.03)
+    }
+})
+
 test('the trail runs from 0 at the summit to 1 in the valley', () => {
   const line = ribbon(whole.trail)
   const progress = Array.from({ length: line.look.length / 3 }, (_, i) => line.look[i * 3 + 1]!)
