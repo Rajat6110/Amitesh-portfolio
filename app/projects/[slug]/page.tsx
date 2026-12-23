@@ -84,7 +84,7 @@ export default async function CaseStudy(props: Props) {
             <h2 id="diagram" className="heading type-title">
               How it works
             </h2>
-            <Diagram data={project.diagram} className="mx-auto mt-10 max-w-[64rem] lg:mt-12" />
+            <Diagram data={project.diagram} drawnFrom="md" className="mx-auto mt-10 max-w-[64rem] lg:mt-12" />
           </section>
 
           {rest.length > 0 && (

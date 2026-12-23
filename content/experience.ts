@@ -52,6 +52,8 @@ export const camps: Camp[] = [
 
 export const experience = {
   title: 'The climb so far',
-  sentence: 'Each camp is a role. Choose one to see what I did there.',
+  sentence: 'Each camp is a role.',
+  /** Only on wide screens, where one camp is open at a time. */
+  hint: 'Choose one to see what I did there.',
   next: 'Next: your team?',
 }

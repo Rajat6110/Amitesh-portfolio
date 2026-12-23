@@ -9,7 +9,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "preview": "node scripts/serve.mjs out 4173",
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "build:tests": "SITE_FOLDER=.cache/site-published next build && SITE_FOLDER=.cache/site-samples NEXT_PUBLIC_SHOW_SAMPLES=true next build"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
@@ -34,5 +38,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
   }
 }

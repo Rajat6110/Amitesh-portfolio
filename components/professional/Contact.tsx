@@ -15,7 +15,7 @@ export function Contact() {
       <div className="wrap flex grow flex-col pb-8 pt-28 lg:pt-[17svh]">
         <h2 id="contact-title" className="heading type-hero !leading-none">
           {profile.contact.title.map((line) => (
-            <span key={line} className="block">
+            <span key={line} className="sm:block">
               {line}{' '}
             </span>
           ))}

@@ -36,8 +36,8 @@ function Featured({ project, place, total }: { project: Card; place: number; tot
     { label: 'Built', text: project.built },
   ]
   return (
-    <article aria-labelledby={`${project.slug}-title`} className="border-t border-line/60 first-of-type:border-t-0 lg:flex lg:min-h-[46rem] lg:items-center">
-      <div className="wrap grid items-center gap-x-[3.5%] gap-y-12 py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.38fr)] lg:py-24">
+    <article aria-labelledby={`${project.slug}-title`} className="border-t border-line/60 first-of-type:border-t-0 xl:flex xl:min-h-[46rem] xl:items-center">
+      <div className="wrap grid items-center gap-x-[3.5%] gap-y-12 py-20 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:py-24 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.38fr)]">
         <div>
           <p className="text-quiet">
             Featured project, {place} of {total}
@@ -74,7 +74,7 @@ function Featured({ project, place, total }: { project: Card; place: number; tot
             )}
           </div>
         </div>
-        <Diagram data={project.diagram} />
+        <Diagram data={project.diagram} drawnFrom="xl" />
       </div>
     </article>
   )
@@ -117,7 +117,7 @@ function List({ projects }: { projects: Card[] }) {
             >
               <span className="heading type-sub !leading-tight transition-[translate,color] duration-200 ease-ui group-hover:text-accent lg:group-hover:translate-x-4">{project.name}</span>
               <span className="text-[#d3d2d1]">{project.line}</span>
-              <span className="type-small text-quiet lg:text-right lg:text-[1.0625rem] lg:group-hover:-translate-x-4 lg:transition-transform lg:duration-200 lg:ease-ui">{project.category}</span>
+              <span className="type-small text-quiet max-sm:hidden lg:text-right lg:text-[1.0625rem] lg:group-hover:-translate-x-4 lg:transition-transform lg:duration-200 lg:ease-ui">{project.category}</span>
             </Link>
           </li>
         ))}

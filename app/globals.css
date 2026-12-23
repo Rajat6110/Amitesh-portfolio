@@ -115,7 +115,7 @@
   text-wrap: balance;
 }
 @utility type-hero {
-  font-size: clamp(2.5rem, 12.2vw, 4rem);
+  font-size: clamp(2rem, 11vw, 4rem);
   @media (width >= 40rem) {
     font-size: clamp(3.5rem, 6vw, 7.5rem);
   }
@@ -170,20 +170,33 @@
       translate 0.25s var(--ease-ui),
       filter 0.2s var(--ease-ui);
   }
-  .core:has([data-row='python'] :is(a:hover, a:focus-visible)) [data-layer]:not([data-layer='python']),
-  .core:has([data-row='arrays'] :is(a:hover, a:focus-visible)) [data-layer]:not([data-layer='arrays']),
-  .core:has([data-row='statistics'] :is(a:hover, a:focus-visible)) [data-layer]:not([data-layer='statistics']),
-  .core:has([data-row='ml'] :is(a:hover, a:focus-visible)) [data-layer]:not([data-layer='ml']),
-  .core:has([data-row='days'] :is(a:hover, a:focus-visible)) [data-layer]:not([data-layer='days']) {
+  .core:has(a:is(:hover, :focus-visible)) [data-layer] {
     opacity: 0.4;
   }
-  .core:has([data-row='python'] :is(a:hover, a:focus-visible)) [data-layer='python'],
-  .core:has([data-row='arrays'] :is(a:hover, a:focus-visible)) [data-layer='arrays'],
-  .core:has([data-row='statistics'] :is(a:hover, a:focus-visible)) [data-layer='statistics'],
-  .core:has([data-row='ml'] :is(a:hover, a:focus-visible)) [data-layer='ml'],
-  .core:has([data-row='days'] :is(a:hover, a:focus-visible)) [data-layer='days'] {
+  .core:has([data-row='python'] a:is(:hover, :focus-visible)) [data-layer='python'],
+  .core:has([data-row='arrays'] a:is(:hover, :focus-visible)) [data-layer='arrays'],
+  .core:has([data-row='statistics'] a:is(:hover, :focus-visible)) [data-layer='statistics'],
+  .core:has([data-row='ml'] a:is(:hover, :focus-visible)) [data-layer='ml'],
+  .core:has([data-row='days'] a:is(:hover, :focus-visible)) [data-layer='days'] {
+    opacity: 1;
     filter: brightness(1.22);
     translate: 1.2% 0;
+  }
+  .core-line {
+    stroke: var(--edge);
+    transition: stroke 0.2s var(--ease-ui);
+  }
+  .core-dot {
+    background: var(--edge);
+    transition: background-color 0.2s var(--ease-ui);
+  }
+  [data-row]:has(a:is(:hover, :focus-visible)) {
+    .core-line {
+      stroke: var(--accent);
+    }
+    .core-dot {
+      background: var(--accent);
+    }
   }
 }
 

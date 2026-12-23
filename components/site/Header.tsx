@@ -23,6 +23,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
   const links = personal ? personalNav : professionalNav
   const [look, setLook] = useState<Look>('top')
   const [section, setSection] = useState<string | null>(null)
+  const [onCream, setOnCream] = useState(false)
   const last = useRef(0)
   const menu = useRef<HTMLDialogElement>(null)
 
@@ -33,6 +34,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
     else if (Math.abs(moved) > 6) setLook(moved > 0 ? 'slim' : 'bar')
     else if (look === 'top') setLook('slim')
     if (Math.abs(moved) > 6 || y < 24) last.current = y
+    setOnCream(personal && isOnCream())
     setSection(path === '/' || personal ? currentSection(links.map((l) => l.id)) : null)
   })
 
@@ -63,7 +65,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
       />
       <div
         className={cx(
-          'wrap relative flex items-center justify-between gap-4 transition-[padding,translate] duration-200 ease-ui',
+          'wrap relative flex items-center justify-between gap-4 transition-[padding,translate] duration-200 ease-ui max-[23.4rem]:gap-2 max-[23.4rem]:[--gutter:1rem]',
           look === 'top' ? 'py-4 nav:py-[clamp(1.25rem,3.3svh,2.0625rem)]' : 'py-3 nav:py-[13px]',
           hidden && 'max-nav:-translate-y-full',
         )}
@@ -71,19 +73,19 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
         <Link
           href="/"
           className={cx(
-            'pointer-events-auto flex h-11 items-center text-[1.0625rem] font-[640] tracking-[-0.01em] [font-stretch:125%] transition-[opacity,visibility] duration-200 sm:text-[1.125rem]',
+            'pointer-events-auto flex h-11 items-center text-[1.0625rem] font-[640] tracking-[-0.01em] [font-stretch:125%] transition-[opacity,visibility] duration-200 max-[23.4rem]:text-base sm:text-[1.125rem]',
             hidden && 'nav:invisible nav:opacity-0',
           )}
         >
           Amitesh<span className="max-sm:sr-only">&nbsp;Soni</span>
         </Link>
 
-        <div className="flex items-center gap-2 nav:gap-9">
+        <div className="flex items-center gap-2 nav:gap-9 max-[23.4rem]:gap-1">
           <nav
             aria-label="Sections"
             className={cx(
-              'hidden items-center gap-[clamp(1.1rem,2.1vw,2.25rem)] text-base transition-[opacity,visibility] duration-200 nav:flex',
-              personal && 'font-semibold',
+              'hidden items-center text-base transition-[opacity,visibility] duration-200 nav:flex',
+              personal ? 'gap-6 font-semibold' : 'gap-[clamp(1.1rem,2.1vw,2.25rem)]',
               hidden && 'invisible opacity-0',
               !hidden && 'pointer-events-auto',
             )}
@@ -111,13 +113,13 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
               </a>
             )}
           </nav>
-          <ModeSwitch mode={mode} className="pointer-events-auto" />
+          <ModeSwitch mode={mode} tinted={onCream || look === 'bar'} className="pointer-events-auto" />
           <button
             type="button"
             aria-haspopup="dialog"
             aria-label="Open the menu"
             onClick={() => menu.current?.showModal()}
-            className="pointer-events-auto grid size-11 place-items-center rounded-sm nav:hidden"
+            className="pointer-events-auto -mr-2.5 grid size-11 place-items-center rounded-sm nav:hidden"
           >
             <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
               <path d="M4 8.5h16M4 15.5h16" />
@@ -130,7 +132,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
         ref={menu}
         aria-label="Menu"
         onClick={(event) => (event.target as HTMLElement).closest('a') && menu.current?.close()}
-        className="pointer-events-auto m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-ground text-text backdrop:bg-ground"
+        className={cx('pointer-events-auto m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-ground text-text backdrop:bg-ground', !personal && 'contours')}
       >
         <div className="wrap flex min-h-full flex-col pb-8 pt-4">
           <div className="flex justify-end">
@@ -139,7 +141,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
               autoFocus
               aria-label="Close the menu"
               onClick={() => menu.current?.close()}
-              className="grid size-11 place-items-center rounded-sm"
+              className="-mr-2.5 grid size-11 place-items-center rounded-sm"
             >
               <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
                 <path d="M6 6l12 12M18 6L6 18" />
@@ -177,9 +179,18 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
   )
 }
 
+/** Some sections leave room for the full header at their top, from the width in `data-rest` up. */
 function atSectionTop() {
-  return [...document.querySelectorAll('[data-rest]')].some((element) => {
+  return [...document.querySelectorAll<HTMLElement>('[data-rest]')].some((element) => {
     const { top } = element.getBoundingClientRect()
-    return top > -48 && top < 48
+    return top > -48 && top < 48 && window.innerWidth >= Number(element.dataset.rest)
+  })
+}
+
+/** Whether the switch is above a cream section, where a cream pill would disappear. */
+function isOnCream() {
+  return [...document.querySelectorAll('[data-cream]')].some((element) => {
+    const { top, bottom } = element.getBoundingClientRect()
+    return top < 40 && bottom > 40
   })
 }

@@ -15,7 +15,7 @@ export function Treks({ treks, children }: { treks: Trek[]; children: ReactNode 
   const [x, y] = on(trek.at)
 
   return (
-    <section id="treks" data-rest data-cream tabIndex={-1} aria-labelledby="treks-title" className="grid bg-cream lg:min-h-svh lg:grid-cols-[58.75%_1fr]">
+    <section id="treks" data-rest="1440" data-cream tabIndex={-1} aria-labelledby="treks-title" className="grid bg-cream lg:min-h-svh lg:grid-cols-[58.75%_1fr]">
       <div className="@container-size relative h-[34rem] overflow-hidden lg:h-auto lg:min-h-[50rem]">
         <div
           className="trek-map absolute left-1/2 top-[60%] transition-transform duration-200 ease-ui lg:top-[36%]"
@@ -34,7 +34,7 @@ export function Treks({ treks, children }: { treks: Trek[]; children: ReactNode 
                 <svg viewBox="0 0 44 44" className="size-11 shrink-0" aria-hidden>
                   <path d="M22 9.5 36.5 35h-29Z" fill={active ? '#d8401f' : t.planned ? '#fff4e6' : '#2a1512'} stroke={t.planned && !active ? '#2a1512' : '#ffffff'} strokeWidth="3.5" strokeLinejoin="miter" />
                 </svg>
-                <span className={cx('whitespace-nowrap text-[1.0625rem] leading-[1.35] [text-shadow:0_0_5px_#fff4e6,0_0_5px_#fff4e6]', active && 'sr-only')}>
+                <span className={cx('whitespace-nowrap text-[1.0625rem] leading-[1.35] [text-shadow:0_0_5px_#fff4e6,0_0_5px_#fff4e6]', active || t.planned ? 'sr-only' : 'max-lg:sr-only')}>
                   <span className="block font-semibold group-hover:underline">{t.name}</span>
                   <span className="italic-alt block">{t.planned || !t.altitude ? 'Planned' : metres(t.altitude)}</span>
                 </span>
@@ -87,15 +87,14 @@ function route(points: [number, number][]): string {
 }
 
 function Photo({ trek }: { trek: Trek }) {
-  const picture = trek.photo ?? (trek.sample ? { src: '/scenes/day-wide-1280.avif', alt: '' } : null)
-  if (trek.planned && !trek.photo) return null
+  const picture = trek.photo ?? (trek.sample && !trek.planned ? { src: '/scenes/day-wide-1280.avif', alt: '' } : null)
   return (
     <figure aria-live="polite" className="absolute right-[4.6%] top-6 w-[min(19.4rem,72%)] rotate-2 bg-white p-3 pb-4 shadow-[0_18px_40px_-10px_#2a151280] lg:top-[10.8%]">
       {picture && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={picture.src} alt={picture.alt} width={568} height={440} loading="lazy" className="aspect-[1.29] w-full object-cover object-[78%_60%] max-lg:aspect-[2]" />
       )}
-      <figcaption className="mt-3">
+      <figcaption className={picture ? 'mt-3' : 'p-2'}>
         <span className="block text-[1.1875rem] font-semibold leading-snug">
           {trek.name}
           {trek.altitude ? `, ${metres(trek.altitude)}` : ''}

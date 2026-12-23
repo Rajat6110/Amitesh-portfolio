@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { roles } from '@/content/roles'
 import type { SkillGroupId } from '@/content/types'
@@ -42,27 +42,34 @@ export function SkillsView({ skills, names, groups, children }: Props) {
   const role = roles.find((r) => r.id === current) ?? null
   const skill = skills.find((s) => s.id === active)
   const map = view === 'map'
+  const panel = useRef<HTMLDivElement>(null)
+  const chosen = useRef<HTMLButtonElement>(null)
 
   return (
     <div className="relative mx-auto max-w-[120rem]">
-      <div className={cx('wrap relative z-10 pt-24', map ? 'lg:absolute lg:inset-x-0 lg:top-0 lg:pt-[4.9%] pointer-events-none' : 'lg:pt-28')}>
+      <div className={cx('wrap relative z-10 pt-24', map ? 'xl:absolute xl:inset-x-0 xl:top-0 xl:pt-[4.9%] xl:pointer-events-none' : 'xl:pt-28')}>
         <SectionTitle id="skills-title">
-          Skills, <br className="hidden lg:block" />
+          Skills, <br className="hidden xl:block" />
           mapped
         </SectionTitle>
-        <p className="mt-5 max-w-[25.5rem] text-[#d3d2d1] lg:hidden">Every skill here was used in a project on this page. Choose one to see where.</p>
-        <p className="mt-5 hidden max-w-[25.5rem] text-[#d3d2d1] lg:block">
+        <p className="mt-5 max-w-[25.5rem] text-[#d3d2d1] xl:hidden">Every skill here was used in a project on this page. Choose one to see where.</p>
+        <p className="mt-5 hidden max-w-[min(25.5rem,25.5vw)] text-[#d3d2d1] xl:block">
           {map ? 'Higher ground means more projects. Point at a skill to light up the work that used it.' : 'Choose a skill to see the work that used it.'}
         </p>
         <button
           type="button"
           onClick={() => setView(map ? 'list' : 'map')}
-          className="pointer-events-auto mt-3 hidden min-h-11 font-semibold underline decoration-accent decoration-[1.5px] underline-offset-[7px] hover:text-accent lg:block"
+          className="pointer-events-auto mt-3 hidden min-h-11 font-semibold underline decoration-accent decoration-[1.5px] underline-offset-[7px] hover:text-accent xl:block"
         >
           {map ? 'Switch to list view' : 'Switch to map view'}
         </button>
         {map && (
-          <div aria-live="polite" className="pointer-events-auto mt-6 hidden w-[19.5%] min-w-[16.5rem] lg:block">
+          <div
+            ref={panel}
+            aria-live="polite"
+            onKeyDown={(event) => event.key === 'Escape' && chosen.current?.focus()}
+            className="pointer-events-auto mt-6 hidden w-[19.5%] min-w-[16.5rem] xl:block"
+          >
             {skill && (
               <>
                 <h3 className="text-[1.1875rem] font-semibold">
@@ -76,7 +83,7 @@ export function SkillsView({ skills, names, groups, children }: Props) {
       </div>
 
       {map && (
-        <div className="relative hidden aspect-[1600/770] w-full lg:block">
+        <div className="relative hidden aspect-[1600/770] w-full xl:block">
           {children}
           {names.map((group) => (
             <h3
@@ -94,11 +101,16 @@ export function SkillsView({ skills, names, groups, children }: Props) {
             {[...skills].sort((a, b) => order(a, b, role?.skills)).map((s) => (
               <li key={s.id} style={place(s.at)} className="absolute -translate-x-1/2 -translate-y-1/2">
                 <button
+                  ref={s.id === active ? chosen : undefined}
                   type="button"
                   aria-pressed={s.id === active}
                   onPointerEnter={() => setActive(s.id)}
                   onFocus={() => setActive(s.id)}
-                  onClick={() => setActive(s.id)}
+                  onClick={(event) => {
+                    setActive(s.id)
+                    // Enter on the keyboard goes on to the projects. Escape comes back.
+                    if (event.detail === 0) panel.current?.querySelector('a')?.focus()
+                  }}
                   className={cx(
                     'whitespace-nowrap px-2 py-1 text-[clamp(0.8125rem,1vw,1.1875rem)] leading-tight transition-colors duration-150 [text-shadow:0_0_6px_#0e0e0f,0_1px_3px_#0e0e0f]',
                     s.id === active ? 'font-semibold text-accent' : 'text-paper',
@@ -113,7 +125,7 @@ export function SkillsView({ skills, names, groups, children }: Props) {
         </div>
       )}
 
-      <div className={cx('wrap pb-4 pt-10', map && 'lg:hidden')}>
+      <div className={cx('wrap pb-4 pt-10', map && 'xl:hidden')}>
         {orderGroups(groups, role).map((group) => (
           <ListGroup key={group.id} group={group} skills={skills.filter((s) => s.group === group.id)} active={active} choose={setActive} />
         ))}
@@ -149,9 +161,10 @@ function ListGroup({ group, skills, active, choose }: { group: Group; skills: Sh
                     className={cx('min-h-11 rounded-sm px-2 text-left transition-colors duration-200 hover:text-accent', on && 'font-semibold text-accent')}
                   >
                     {s.name}
-                    <span className={cx('ml-1.5', on ? 'text-accent' : 'text-quiet')} aria-label={count(s.count)}>
+                    <span aria-hidden className={cx('ml-1.5', on ? 'text-accent' : 'text-quiet')}>
                       {s.count}
                     </span>
+                    <span className="sr-only">, {count(s.count)}</span>
                   </button>
                 </li>
               )
