@@ -16,7 +16,9 @@ export function Experience() {
     <section id="experience" tabIndex={-1} aria-labelledby="experience-title" className="relative bg-[#141414] max-lg:contours">
       <div className="wrap pt-24 lg:absolute lg:inset-x-0 lg:top-[8%] lg:z-10 lg:pt-0">
         <SectionTitle id="experience-title">{experience.title}</SectionTitle>
-        <p className="mt-5 max-w-[27rem] text-[#c4c3c2]">{experience.sentence}</p>
+        <p className="mt-5 max-w-[27rem] text-[#c4c3c2]">
+          {experience.sentence} <span className="max-lg:hidden">{experience.hint}</span>
+        </p>
       </div>
       <Scene />
       <Trail />
@@ -30,42 +32,45 @@ function Scene() {
   const camp = camps[open]!
 
   return (
-    <div className="relative mx-auto hidden aspect-[16/10] w-full max-w-[120rem] lg:block">
-      <Slope />
+    // On smaller laptops the ground runs deeper, so the card fits below the trail.
+    <div className="relative hidden w-full bg-ground pb-[clamp(0px,(1600px-100vw)*0.36,13rem)] lg:block">
+      <div className="relative aspect-[16/10] max-h-[75rem] w-full">
+        <Slope />
+        <p className="absolute right-[3.4%] top-[23.4%] text-[1.1875rem] font-semibold">{experience.next}</p>
 
-      <p className="absolute right-[3.4%] top-[23.4%] text-[1.1875rem] font-semibold">{experience.next}</p>
+        <ol>
+          {camps.map((c, i) => {
+            const x = spots[i]!
+            const on = i === open
+            // The last two labels sit above their tents, so the card never covers them.
+            const above = i >= latest - 1
+            return (
+              <li key={c.id} className="absolute" style={{ left: `${(x / 1600) * 100}%`, top: `${ground(x) / 10}%` }}>
+                <button
+                  type="button"
+                  aria-expanded={on}
+                  aria-controls="camp"
+                  onClick={() => setOpen(i)}
+                  className={cx(
+                    'group absolute -left-[22px] flex flex-col items-start gap-1.5 text-left',
+                    above ? 'bottom-[-8px]' : 'top-[-34px]',
+                  )}
+                >
+                  {!above && <Tent lit={on} />}
+                  <span className={cx('block whitespace-nowrap pl-[5px]', above && (on ? 'sr-only' : '[text-shadow:0_1px_10px_#0e0e0f]'))}>
+                    <span className={cx('block text-[clamp(1.0625rem,1.43vw,1.4375rem)] font-semibold leading-snug transition-colors duration-200 group-hover:text-accent', on && 'text-accent')}>{c.role}</span>
+                    <span className="block text-[clamp(0.875rem,1vw,1rem)] leading-[1.45] text-[#c4c3c2]">{c.place.split(',')[0]}</span>
+                    <span className="block text-[clamp(0.875rem,1vw,1rem)] leading-[1.45] text-[#c4c3c2]">{c.dates}</span>
+                  </span>
+                  {above && <Tent lit={on} />}
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
 
-      <ol>
-        {camps.map((c, i) => {
-          const x = spots[i]!
-          const on = i === open
-          const above = i === latest
-          return (
-            <li key={c.id} className="absolute" style={{ left: `${(x / 1600) * 100}%`, top: `${ground(x) / 10}%` }}>
-              <button
-                type="button"
-                aria-expanded={on}
-                aria-controls="camp"
-                onClick={() => setOpen(i)}
-                className={cx(
-                  'group absolute -left-[22px] flex flex-col items-start gap-1.5 text-left',
-                  above ? 'bottom-[-8px]' : 'top-[-34px]',
-                )}
-              >
-                {!above && <Tent lit={on} />}
-                <span className={cx('block whitespace-nowrap pl-[5px]', above && (on ? 'sr-only' : '[text-shadow:0_1px_10px_#0e0e0f]'))}>
-                  <span className={cx('block text-[clamp(1.0625rem,1.43vw,1.4375rem)] font-semibold leading-snug transition-colors duration-200 group-hover:text-accent', on && 'text-accent')}>{c.role}</span>
-                  <span className="block text-[clamp(0.875rem,1vw,1rem)] leading-[1.45] text-[#c4c3c2]">{c.place.split(',')[0]}</span>
-                  <span className="block text-[clamp(0.875rem,1vw,1rem)] leading-[1.45] text-[#c4c3c2]">{c.dates}</span>
-                </span>
-                {above && <Tent lit={on} />}
-              </button>
-            </li>
-          )
-        })}
-      </ol>
-
-      <div id="camp" aria-live="polite" className="absolute bottom-[clamp(1.5rem,5.2%,4.5rem)] right-[4%] w-[clamp(27rem,32.9%,37rem)] rounded-md bg-paper p-[clamp(1.35rem,2vw,2.1rem)] text-[#1c1b1b] shadow-[0_30px_60px_-10px_#000000a6]">
+      <div id="camp" aria-live="polite" className="absolute bottom-[clamp(1.5rem,5.2%,4.5rem)] right-[max(4%,calc((100%-110rem)/2))] w-[clamp(27rem,32.9%,37rem)] rounded-md bg-paper p-[clamp(1.35rem,2vw,2.1rem)] text-[#1c1b1b] shadow-[0_30px_60px_-10px_#000000a6]">
         <CampDetails camp={camp} />
       </div>
     </div>
@@ -124,7 +129,8 @@ function Tent({ lit }: { lit: boolean }) {
 function Slope() {
   const here = spots[latest]!
   return (
-    <svg viewBox="0 0 1600 1000" className="absolute inset-0 size-full" aria-hidden>
+    // On very wide screens the slope stretches. The tents are placed in percent, so they stay on the trail.
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
       <defs>
         <linearGradient id="dusk" x1="0" y1="1" x2="1" y2="0">
           <stop offset="0.3" stopColor="#131212" />
@@ -159,10 +165,10 @@ function Slope() {
       <path d={backHill} fill="url(#near-sun)" />
       <path d={middleHill} fill="url(#hill-middle)" />
       <path d={frontHill} fill="url(#hill-front)" />
-      <path d={ahead(here + 14)} fill="none" stroke="#d9d7d5" strokeWidth="2.4" strokeDasharray="0.1 8" strokeLinecap="round" />
+      <path d={ahead(here + 14)} fill="none" stroke="#d9d7d5" strokeWidth="2.4" strokeDasharray="0.1 8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       <g fill="none" stroke="var(--accent)" strokeLinejoin="round">
         <path d={walked(here)} strokeWidth="15" opacity="0.62" filter="url(#soft)" />
-        <path d={walked(here)} strokeWidth="3.6" />
+        <path d={walked(here)} strokeWidth="3.6" vectorEffect="non-scaling-stroke" />
       </g>
     </svg>
   )

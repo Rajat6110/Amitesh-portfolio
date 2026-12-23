@@ -33,12 +33,12 @@ export function Home() {
           <span className="block sm:whitespace-nowrap">day off.</span>
         </h1>
         <p className="type-lede mt-5 max-w-[34rem] sm:mt-7">The books, half-written articles and long walks uphill that happen when the laptop is closed.</p>
-        <ul className="mt-auto grid gap-3 pt-16 xs:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+        <ul className="mt-auto grid grid-cols-2 gap-2.5 pt-16 sm:gap-3 lg:grid-cols-4 lg:gap-4">
           {cards.map((card) => (
             <li key={card.id}>
-              <a href={`#${card.id}`} className="group flex h-full flex-col justify-center rounded-sm bg-cream px-5 py-4 transition-colors duration-200 ease-ui hover:bg-white lg:min-h-[6.45rem] lg:px-[1.4rem]">
-                <span className="heading type-sub !leading-snug underline-offset-[5px] group-hover:underline">{card.name}</span>
-                <span className="mt-1 text-quiet">{card.note}</span>
+              <a href={`#${card.id}`} className="group flex h-full flex-col justify-center rounded-sm bg-cream px-3 py-3.5 transition-colors duration-200 ease-ui hover:bg-white sm:px-5 lg:min-h-[6.45rem] lg:px-[1.4rem]">
+                <span className="heading type-sub !leading-snug underline-offset-[5px] group-hover:underline max-sm:!text-base">{card.name}</span>
+                <span className="mt-1 text-quiet max-sm:text-[0.9375rem] max-sm:leading-snug">{card.note}</span>
               </a>
             </li>
           ))}

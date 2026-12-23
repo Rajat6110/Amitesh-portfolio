@@ -13,7 +13,7 @@ export function Hobbies({ hobbies }: { hobbies: Hobby[] }) {
         {hobbies.map((hobby, i) => (
           <li key={hobby.name} className={cx('flex min-h-[6.5rem] flex-col justify-end rounded-md px-[1.15rem] py-3.5', looks[i % looks.length])}>
             <span className="heading text-[clamp(1rem,1.2vw,1.25rem)] !leading-snug !tracking-[-0.01em]">{hobby.name}</span>
-            <span className="type-small leading-snug opacity-90">{hobby.line}</span>
+            <span className="type-small leading-snug">{hobby.line}</span>
           </li>
         ))}
       </ul>

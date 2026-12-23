@@ -45,7 +45,14 @@ function route(a: Box, b: Box) {
   return `M${x1} ${y1}C${x1} ${y1 + bend} ${x2} ${y2 - bend} ${x2} ${y2}`
 }
 
-export function Diagram({ data, className }: { data: Data; className?: string }) {
+/** Below this width the text in the drawing would be too small, so the list takes over. */
+const from = {
+  md: { list: 'md:sr-only', drawing: 'hidden md:block', caption: 'md:mt-4 md:text-center' },
+  xl: { list: 'xl:sr-only', drawing: 'hidden xl:block', caption: 'xl:mt-4 xl:text-center' },
+}
+
+export function Diagram({ data, drawnFrom, className }: { data: Data; drawnFrom: keyof typeof from; className?: string }) {
+  const show = from[drawnFrom]
   const boxes = place(data)
   const rows = Math.max(...data.nodes.map((n) => n.at[1])) + 1
   const H = PAD * 2 + (rows - 1) * ROW + NODE
@@ -53,8 +60,8 @@ export function Diagram({ data, className }: { data: Data; className?: string })
 
   return (
     <figure className={className}>
-      <DiagramSteps data={data} className="lg:sr-only" />
-      <svg viewBox={`0 0 ${W} ${H}`} className="hidden h-auto w-full overflow-visible lg:block" aria-hidden>
+      <DiagramSteps data={data} className={show.list} />
+      <svg viewBox={`0 0 ${W} ${H}`} className={cx('h-auto w-full overflow-visible', show.drawing)} aria-hidden>
         <g fill="none" strokeLinecap="round" strokeLinejoin="round">
           {data.side.map(([from, to]) => (
             <path key={from + to} d={route(boxes[from], boxes[to])} stroke="#7b7b80" strokeWidth="2" strokeDasharray="6 7" />
@@ -73,17 +80,17 @@ export function Diagram({ data, className }: { data: Data; className?: string })
           return (
             <g key={n.id} transform={`translate(${box.x} ${box.y})`}>
               <rect width={box.w} height={NODE} rx="6" fill="#1f1d1d" stroke={on ? 'var(--accent)' : '#4a4a4e'} strokeWidth={on ? 2 : 1.5} />
-              <text x={box.w / 2} y="34" textAnchor="middle" fill="var(--text)" fontSize="18" fontWeight="600">
+              <text x={box.w / 2} y="34" textAnchor="middle" fill="var(--text)" fontWeight="600" className="text-[18px] max-[96rem]:text-[19.5px]">
                 {n.title}
               </text>
-              <text x={box.w / 2} y="57" textAnchor="middle" fill="var(--quiet)" fontSize="15">
+              <text x={box.w / 2} y="57" textAnchor="middle" fill="var(--quiet)" className="text-[15px] max-[96rem]:text-[16.75px]">
                 {n.note}
               </text>
             </g>
           )
         })}
       </svg>
-      <figcaption className="mt-5 text-quiet lg:mt-4 lg:text-center">{data.caption}</figcaption>
+      <figcaption className={cx('mt-5 text-quiet', show.caption)}>{data.caption}</figcaption>
     </figure>
   )
 }
@@ -110,21 +117,31 @@ function DiagramSteps({ data, className }: { data: Data; className?: string }) {
   }
 
   return (
-    <ol className={cx('relative', className)}>
-      {steps.map((step, i) => (
-        <li key={step.id} className={cx('relative pb-3', i < steps.length - 1 && 'before:absolute before:bottom-0 before:left-6 before:top-4 before:w-[3px] before:bg-accent')}>
-          <div className="relative rounded-md border-2 border-accent bg-[#1f1d1d] px-4 py-2.5">
-            <p className="font-semibold leading-snug">{node(step.id).title}</p>
-            <p className="type-small text-quiet">{node(step.id).note}</p>
-          </div>
+    <ol className={cx('relative before:absolute before:bottom-4 before:left-[5px] before:top-3 before:w-[3px] before:bg-accent before:shadow-[0_0_12px_#ff7a33b3]', className)}>
+      {steps.map((step) => (
+        <li key={step.id}>
+          <Step node={node(step.id)} />
           {step.side.map((id) => (
-            <div key={id} className="relative ml-12 mt-3 rounded-md border border-dashed border-edge bg-[#171718] px-4 py-2 before:absolute before:-left-6 before:top-1/2 before:w-6 before:border-t before:border-dashed before:border-edge">
-              <p className="leading-snug">{node(id).title}</p>
-              <p className="type-small text-quiet">{node(id).note}</p>
-            </div>
+            <Step key={id} node={node(id)} aside />
           ))}
         </li>
       ))}
     </ol>
+  )
+}
+
+/** One stop on the trail. A stop beside the path is set in, with an open dot. */
+function Step({ node, aside = false }: { node: DiagramNode; aside?: boolean }) {
+  return (
+    <div className={cx('relative py-[0.4rem]', aside ? 'pl-14' : 'pl-8')}>
+      <span
+        aria-hidden
+        className={cx('absolute top-[0.8rem] size-[13px] rounded-full', aside ? 'left-8 border-2 border-edge bg-ground before:absolute before:right-full before:top-1 before:w-6 before:border-t-2 before:border-dotted before:border-edge' : 'left-0 border-[3px] border-ground bg-accent')}
+      />
+      <p className="leading-snug">
+        <span className={aside ? undefined : 'font-semibold'}>{node.title}</span>
+        <span className="type-small ml-2.5 text-quiet">{node.note}</span>
+      </p>
+    </div>
   )
 }

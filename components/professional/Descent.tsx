@@ -33,12 +33,14 @@ export function Descent() {
         {path.map(([x, y], i) => (
           <circle key={i} cx={Math.round(x)} cy={Math.round(y)} r={i === steps ? 8 : 4.5} fill={i === steps ? 'var(--accent)' : '#ffc79c'} stroke="#121213" strokeWidth="2" />
         ))}
-        <text x="92" y="60" fill="var(--text)" fontSize="19">
-          Start
-        </text>
-        <text x={Math.round(end[0]) + 20} y={Math.round(end[1]) + 6} fill="var(--text)" fontSize="19">
-          Lowest point
-        </text>
+        <g fill="var(--text)" className="text-[19px] max-sm:text-[28px]">
+          <text x="94" y="62">
+            Start
+          </text>
+          <text x={Math.round(end[0])} y={Math.round(end[1])} dy="1.75em" textAnchor="middle" stroke="#121213" strokeWidth="6" paintOrder="stroke">
+            Lowest point
+          </text>
+        </g>
       </svg>
       <figcaption className="type-small mt-3 text-quiet">Real gradient descent, worked out when this page was built. It found the low ground in {steps} steps, and it never saw the map.</figcaption>
     </figure>
