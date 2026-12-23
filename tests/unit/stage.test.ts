@@ -137,4 +137,43 @@ describe('the pace', () => {
     run(pace, 1 / 6, 200)
     expect(pace.tooSlow).toBe(true)
   })
+
+  test.each([
+    ['', [0.6]],
+    [', also with a quick frame now and then', [0.6, 0.6, 1 / 60]],
+  ])('sees within a few seconds that a graphics card is far too slow%s', (_, frames) => {
+    const pace = createPace()
+    let seconds = 0
+    for (let i = 0; !pace.tooSlow && seconds < 60; i++) {
+      pace.frame(frames[i % frames.length]!)
+      seconds += frames[i % frames.length]!
+    }
+    expect(seconds).toBeLessThan(5.5)
+  })
+
+  test('two long gaps in a row can still be a busy moment', () => {
+    const pace = createPace()
+    for (let i = 0; i < 300; i++) pace.frame(i % 60 < 2 ? 0.4 : 1 / 60)
+    expect(pace.scale).toBe(1)
+    expect(pace.tooSlow).toBe(false)
+  })
+
+  test('stays sharp when the browser itself only shows 30 pictures a second to save power', () => {
+    const pace = createPace()
+    run(pace, 1 / 30, 45)
+    expect(pace.scale).toBe(1)
+    run(pace, 1 / 30, 600)
+    expect(pace.scale).toBe(1)
+    // Slower than that is the drawing again.
+    run(pace, 1 / 20, 20)
+    expect(pace.scale).toBeLessThan(1)
+  })
+
+  test('keeps drawing fewer pixels when that is what makes it fast', () => {
+    const pace = createPace()
+    // This one needs 30 ms for all pixels, and the screen shows a new picture every 17 ms.
+    for (let i = 0; i < 400; i++) pace.frame(Math.ceil((0.03 * pace.scale ** 2) / (1 / 60)) / 60)
+    expect(pace.scale).toBeLessThan(1)
+    expect(pace.scale).toBeGreaterThan(0.6)
+  })
 })
