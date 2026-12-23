@@ -6,7 +6,7 @@ export function Certifications() {
       <h2 className="subheading type-sub">Certifications</h2>
       <ul className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {certifications.map((certificate) => (
-          <li key={certificate.name} className="flex flex-col rounded-sm bg-[#222223] px-[1.4rem] py-5 xl:min-h-[8.7rem]">
+          <li key={certificate.name} className="flex flex-col rounded-sm bg-[#222223] forced-colors:border px-[1.4rem] py-5 xl:min-h-[8.7rem]">
             <h3 className="strong-label text-[1.1875rem] leading-snug">{certificate.name}</h3>
             <p className="mt-1.5 text-base text-quiet">
               {certificate.issuer}, {certificate.date}

@@ -20,7 +20,7 @@ export function ModeSwitch({ mode, tinted = false, className }: { mode: Mode; ti
       aria-label="Professional or personal"
       className={cx(
         'flex shrink-0 rounded-full p-[3px] text-[0.8125rem] font-semibold leading-none max-[23.4rem]:text-xs xs:text-sm sm:p-[5px] sm:text-base',
-        mode === 'professional' ? 'border-[1.5px] border-[#5c5c60] bg-[#212123]' : cx('p-[4.5px] transition-colors duration-200 sm:p-[6.5px]', tinted ? 'bg-[#ffe3c0]' : 'bg-cream'),
+        mode === 'professional' ? 'border-[1.5px] border-[#5c5c60] bg-[#212123]' : cx('p-[4.5px] forced-colors:border transition-colors duration-200 sm:p-[6.5px]', tinted ? 'bg-[#ffe3c0]' : 'bg-cream'),
         className,
       )}
     >

@@ -56,7 +56,7 @@ function Shelf({ title, books, hint }: { title: string; books: Book[]; hint: { t
                   type="button"
                   aria-pressed={pulled}
                   onClick={() => setOut(pulled ? null : b.title)}
-                  className={cx('flex items-center justify-center rounded-t-[3px] transition-transform duration-200 ease-ui hover:-translate-y-2', pulled && '-translate-y-6 hover:-translate-y-6')}
+                  className={cx('flex items-center justify-center rounded-t-[3px] forced-colors:border transition-transform duration-200 ease-ui hover:-translate-y-2', pulled && '-translate-y-6 hover:-translate-y-6')}
                   style={{
                     width: `${b.spine.width / 16}em`,
                     height: `${b.spine.height / 16}em`,

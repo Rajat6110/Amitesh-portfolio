@@ -15,7 +15,7 @@ export function Writing({ articles }: { articles: Article[] }) {
         </h2>
         <ul className="mt-7 grid gap-4 md:grid-cols-3 lg:gap-5">
           {articles.map((article) => (
-            <li key={article.title} className="flex min-h-[12.8rem] flex-col rounded-md bg-white p-7 md:max-lg:p-5">
+            <li key={article.title} className="flex min-h-[12.8rem] flex-col rounded-md bg-white forced-colors:border p-7 md:max-lg:p-5">
               <p className={`self-start rounded-full px-[0.7rem] py-[0.3rem] text-[0.9375rem] font-semibold leading-tight ${label[article.status]}`}>{article.status}</p>
               <h3 className="subheading type-sub mt-4">{article.title}</h3>
               <div className="mt-auto pt-5">

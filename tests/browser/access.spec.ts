@@ -95,3 +95,26 @@ test('buttons and links are big enough to tap on a phone', async ({ page }) => {
     expect(small, path).toEqual([])
   }
 })
+
+test('the chosen control stands out in high contrast mode', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' })
+  for (const [path, group] of [
+    ['/?role=ml', 'fieldset button'],
+    ['/', 'nav[aria-label="Professional or personal"] a'],
+    ['/personal', 'nav[aria-label="Professional or personal"] a'],
+    ['/', '#projects button[aria-pressed]'],
+  ]) {
+    await page.goto(path)
+    const chosen = page.locator(`${group}:is([aria-pressed="true"], [aria-current])`)
+    await expect(chosen).toHaveCount(1)
+    const lit = () =>
+      page.locator(group).evaluateAll((all) => {
+        const probe = document.body.appendChild(document.createElement('i'))
+        probe.style.cssText = 'forced-color-adjust: none; background: Highlight'
+        const highlight = getComputedStyle(probe).backgroundColor
+        return all.filter((e) => getComputedStyle(e).backgroundColor === highlight).map((e) => e.textContent)
+      })
+    // The fill fades in, so this waits for it.
+    await expect.poll(lit, { message: `${group} on ${path}` }).toEqual([await chosen.textContent()])
+  }
+})

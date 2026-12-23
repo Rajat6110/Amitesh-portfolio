@@ -94,7 +94,7 @@ export function Treks({ treks, children }: { treks: Trek[]; children: ReactNode 
 function Photo({ trek }: { trek: Trek }) {
   const picture = trek.photo ?? (trek.sample && !trek.planned ? { src: '/scenes/day-wide-1280.avif', alt: '' } : null)
   return (
-    <figure aria-live="polite" className="relative -mt-12 ml-auto mr-[4.6%] w-[min(19.4rem,72%)] rotate-2 bg-white p-3 pb-4 shadow-[0_18px_40px_-10px_#2a151280] md:absolute md:right-0 md:top-6 md:mt-0 lg:top-[10.8%]">
+    <figure aria-live="polite" className="relative -mt-12 ml-auto mr-[4.6%] w-[min(19.4rem,72%)] rotate-2 bg-white forced-colors:border p-3 pb-4 shadow-[0_18px_40px_-10px_#2a151280] md:absolute md:right-0 md:top-6 md:mt-0 lg:top-[10.8%]">
       {picture && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={picture.src} alt={picture.alt} width={568} height={440} loading="lazy" className="aspect-[1.29] w-full object-cover object-[78%_60%] max-xl:aspect-[2]" />
