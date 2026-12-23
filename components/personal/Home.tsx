@@ -3,6 +3,7 @@ import { articles } from '@/content/articles'
 import { books } from '@/content/books'
 import { hobbies } from '@/content/hobbies'
 import { treks } from '@/content/treks'
+import { cx } from '@/lib/cx'
 import { personalLine } from '@/lib/personal'
 import { visible } from '@/lib/samples'
 
@@ -26,9 +27,9 @@ export function Home() {
   ].filter((card) => card.show)
 
   return (
-    <section data-window="home" aria-labelledby="hero-title" className="full-screen relative isolate flex flex-col overflow-hidden">
+    <section data-window="home" aria-labelledby="hero-title" className="relative isolate overflow-hidden">
       <MountainView priority name="day" alt="The same mountain in warm daylight, under a clear apricot sky." />
-      <div className="wrap flex grow flex-col pb-7 pt-24 sm:pb-11 nav:pt-[max(8rem,14.9svh)]">
+      <div className="wrap full-screen flex flex-col pb-7 pt-24 sm:pb-11 nav:pt-[max(8rem,14.9svh)]">
         <h1 id="hero-title" className="heading type-hero !leading-none">
           <span className="block sm:whitespace-nowrap">Same mountain, </span>
           <span className="block sm:whitespace-nowrap">day off.</span>
@@ -45,6 +46,8 @@ export function Home() {
           ))}
         </ul>
       </div>
+      {/* The books stand on apricot, every other section on cream. */}
+      <div aria-hidden className={cx('fade-home', shelf.length === 0 && '[--into:var(--color-cream)]')} />
     </section>
   )
 }

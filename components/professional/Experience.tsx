@@ -22,7 +22,7 @@ const way = climb({ spots, start: -10, arrive: 0.23 })
 
 export function Experience() {
   return (
-    <section id="experience" tabIndex={-1} aria-labelledby="experience-title" className="relative bg-[#141414] max-lg:contours pin-lg:h-[280svh]">
+    <section id="experience" tabIndex={-1} aria-labelledby="experience-title" className="melt settle relative bg-[#141414] [--melt:#101011] [--settle:#0e0e0f] max-lg:contours max-lg:isolate lg:before:z-[1] lg:before:h-20 lg:after:hidden pin-lg:h-[280svh]">
       <div data-pinned className="relative pin-lg:sticky pin-lg:top-0 pin-lg:h-svh pin-lg:overflow-hidden">
         <div className="wrap pt-24 lg:absolute lg:inset-x-0 lg:top-[8%] lg:z-10 lg:pt-0 pin-lg:top-[max(8%,5rem)]">
           <SectionTitle id="experience-title">{experience.title}</SectionTitle>
@@ -109,9 +109,9 @@ function Scene() {
     // On smaller laptops the ground runs deeper, so the card fits below the trail.
     <div ref={root} className="relative hidden w-full bg-ground pb-[clamp(0px,(1600px-100vw)*0.36,13rem)] lg:block pin-lg:h-full pin-lg:pb-0">
       <div className="relative aspect-[16/10] max-h-[75rem] w-full pin-lg:aspect-auto pin-lg:h-[88%] pin-lg:max-h-none pin-low:h-[80%]">
-        <Slope />
+        <Slope arrived={open === latest} />
         <i data-climb="light" aria-hidden className="climb-light absolute -ml-[5px] -mt-[5px] size-2.5 rounded-full opacity-0" />
-        <p className="next-camp absolute right-[3.4%] top-[23.4%] strong-label text-[1.1875rem]">{experience.next}</p>
+        <p className={cx('next-camp absolute right-[3.4%] top-[23.4%] strong-label text-[1.1875rem] transition-opacity duration-200', open !== latest && 'opacity-0')}>{experience.next}</p>
 
         <ol>
           {camps.map((c, i) => {
@@ -186,7 +186,7 @@ function Trail() {
   return (
     <div className="wrap pb-24 lg:hidden">
       <ol ref={list} className="relative mt-12">
-        <Thread className="bottom-8 left-[21px] top-4" />
+        <Thread className="bottom-8 left-[21px] top-5" />
         {[...camps].reverse().map((camp, i) => (
           <li key={camp.id} className="relative pb-6 pl-14 last:pb-0 sm:pl-20">
             <span data-stop className="group/stop absolute left-0 top-4">
@@ -216,7 +216,8 @@ function CampDetails({ camp }: { camp: Camp }) {
         ))}
       </ul>
       {camp.used && (
-        <p className="type-small mt-4 font-semibold text-[#a5360f]">{camp.used.join(', ')}</p>
+        // On the lowest windows the card would reach up to the trail, so it leaves this line to the skills section.
+        <p className="type-small mt-4 font-semibold text-[#a5360f] pin-low:[@media(height<43rem)]:hidden">{camp.used.join(', ')}</p>
       )}
     </>
   )
@@ -236,8 +237,9 @@ function Tent({ look }: { look: keyof typeof tentColour }) {
 /** On very wide or low screens the slope stretches. The tents are placed in percent, so they stay on the trail. */
 const sheet = { viewBox: '0 0 1600 1000', preserveAspectRatio: 'none', className: 'absolute inset-0 size-full', 'aria-hidden': true } as const
 
-function Slope() {
+function Slope({ arrived }: { arrived: boolean }) {
   const here = spots[latest]!
+  const dotted = { fill: 'none', stroke: '#d9d7d5', strokeWidth: 2.4, strokeDasharray: '0.1 8', strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' } as const
   return (
     <>
       <svg {...sheet}>
@@ -282,7 +284,11 @@ function Slope() {
         <path d={backHill} fill="url(#near-sun)" className="sun" />
         <path d={middleHill} fill="url(#hill-middle)" />
         <path d={frontHill} fill="url(#hill-front)" />
-        <path d={ahead(-10)} fill="none" stroke="#d9d7d5" strokeWidth="2.4" strokeDasharray="0.1 8" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <path d={walked(here)} {...dotted} />
+      </svg>
+      {/* What comes next is only drawn from the last camp, so it never runs through a label. */}
+      <svg {...sheet} data-climb="beyond" className={cx(sheet.className, 'way-beyond transition-opacity duration-200', !arrived && 'opacity-0')}>
+        <path d={ahead(here)} {...dotted} />
       </svg>
       <div data-climb="cover" className="absolute inset-0 overflow-hidden">
         <div data-climb="trail" className="absolute inset-0">

@@ -21,7 +21,7 @@ const total = (key: 'notebooks' | 'lines') => layers.reduce((sum, layer) => sum 
 
 export function Learnings() {
   return (
-    <section id="learnings" tabIndex={-1} aria-labelledby="learnings-title" className="relative overflow-clip border-t border-line/60 bg-[#101011]">
+    <section id="learnings" tabIndex={-1} aria-labelledby="learnings-title" className="relative overflow-clip bg-[#101011]">
       <div className="wrap grid gap-x-[3%] gap-y-12 py-24 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.62fr)] xl:py-32">
         <div data-pinned className="xl:sticky xl:top-28 xl:self-start">
           <SectionTitle id="learnings-title">{learnings.title}</SectionTitle>

@@ -12,9 +12,9 @@ export function Skills() {
   }))
 
   return (
-    <section id="skills" tabIndex={-1} aria-labelledby="skills-title" className="relative overflow-hidden border-t border-line/60 bg-ground">
+    <section id="skills" tabIndex={-1} aria-labelledby="skills-title" className="relative overflow-hidden bg-ground">
       <SkillsView skills={skills} names={mapNames} groups={skillGroups.map(({ id, name, also }) => ({ id, name, also }))}>
-        <svg viewBox={`0 0 ${sheet.width} ${sheet.height}`} className="absolute inset-0 size-full min-[120.1rem]:[mask-image:linear-gradient(90deg,#000_93%,transparent)]" aria-hidden>
+        <svg viewBox={`0 0 ${sheet.width} ${sheet.height}`} className="map-sheet absolute inset-0 size-full" aria-hidden>
           <defs>
             <radialGradient id="ground">
               <stop offset="0" stopColor="#434245" />

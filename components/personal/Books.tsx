@@ -26,7 +26,7 @@ export function Books({ books }: { books: Book[] }) {
 
   return (
     <section id="books" data-rest="0" tabIndex={-1} aria-labelledby="books-title" className="overflow-x-clip bg-apricot">
-      <div className="wrap pb-16 pt-24 nav:pt-[7.4rem]">
+      <div className="wrap pb-16 pt-16 nav:pt-20">
         <h2 id="books-title" className="heading text-[clamp(2.25rem,3.75vw,4.25rem)]">
           On the shelf
         </h2>

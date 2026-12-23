@@ -151,7 +151,7 @@ export function SkillsView({ skills, names, groups, children }: Props) {
 function Light({ at: [x, y] }: { at: [number, number] }) {
   const there = { transform: `translate(${x}px, ${y}px)` }
   return (
-    <svg viewBox="0 0 1600 770" className="map-lit pointer-events-none absolute inset-0 size-full" aria-hidden>
+    <svg viewBox="0 0 1600 770" className="map-lit map-sheet pointer-events-none absolute inset-0 size-full" aria-hidden>
       <defs>
         <radialGradient id="beam">
           <stop offset="0" stopColor="#fff" />
