@@ -1,0 +1,66 @@
+{
+  "grounded": {
+    "width": 2560,
+    "height": 1800
+  },
+  "kestrel-curve": {
+    "width": 1592,
+    "height": 707
+  },
+  "scout-brief": {
+    "width": 2560,
+    "height": 1600
+  },
+  "scout-findings": {
+    "width": 2560,
+    "height": 1600
+  },
+  "scout-questions": {
+    "width": 2560,
+    "height": 1600
+  },
+  "stub-booked": {
+    "width": 1920,
+    "height": 1200
+  },
+  "stub-discover": {
+    "width": 1920,
+    "height": 1200
+  },
+  "stub-event": {
+    "width": 1920,
+    "height": 1200
+  },
+  "support-matrix": {
+    "width": 1200,
+    "height": 960
+  },
+  "tatkal-panel": {
+    "width": 544,
+    "height": 874
+  },
+  "tatkal-setup": {
+    "width": 2200,
+    "height": 2912
+  },
+  "travelmind-planner": {
+    "width": 1440,
+    "height": 900
+  },
+  "travelmind-replan": {
+    "width": 1440,
+    "height": 900
+  },
+  "urbanflow-forecast": {
+    "width": 2880,
+    "height": 2000
+  },
+  "urbanflow-map": {
+    "width": 2880,
+    "height": 2000
+  },
+  "urbanflow-models": {
+    "width": 2880,
+    "height": 2000
+  }
+}

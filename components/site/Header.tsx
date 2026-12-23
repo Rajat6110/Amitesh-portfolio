@@ -1,0 +1,185 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useRef, useState } from 'react'
+import { profile } from '@/content/profile'
+import { cx } from '@/lib/cx'
+import { currentSection, useScroll } from '@/lib/scroll'
+import { ModeSwitch } from './ModeSwitch'
+import { modeOf, professionalNav, type NavLink } from './nav'
+
+/**
+ * top:  at the start of a page, directly on the picture
+ * slim: scrolling down, only the switch stays
+ * bar:  scrolling up or tabbing into it, everything is back on a solid bar
+ */
+type Look = 'top' | 'slim' | 'bar'
+
+export function Header({ personalNav }: { personalNav: NavLink[] }) {
+  const path = usePathname()
+  const mode = modeOf(path)
+  const personal = mode === 'personal'
+  const links = personal ? personalNav : professionalNav
+  const [look, setLook] = useState<Look>('top')
+  const [section, setSection] = useState<string | null>(null)
+  const last = useRef(0)
+  const menu = useRef<HTMLDialogElement>(null)
+
+  useScroll((y) => {
+    const moved = y - last.current
+    const resting = personal && atSectionTop()
+    if (y < 24 || resting) setLook('top')
+    else if (Math.abs(moved) > 6) setLook(moved > 0 ? 'slim' : 'bar')
+    else if (look === 'top') setLook('slim')
+    if (Math.abs(moved) > 6 || y < 24) last.current = y
+    setSection(path === '/' || personal ? currentSection(links.map((l) => l.id)) : null)
+  })
+
+  const hidden = look === 'slim'
+  const href = (link: NavLink) => (path === link.page ? `#${link.id}` : `${link.page}#${link.id}`)
+
+  return (
+    <header
+      data-mode={mode}
+      data-look={look}
+      onFocusCapture={() => look === 'slim' && setLook('bar')}
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 text-text print:hidden"
+    >
+      <a
+        href="#content"
+        className="pointer-events-auto absolute left-4 top-3 z-10 -translate-y-24 rounded-sm bg-paper px-4 py-3 font-semibold text-ink focus:translate-y-0"
+      >
+        Skip to the content
+      </a>
+      <div
+        aria-hidden
+        className={cx(
+          'absolute inset-0 border-b transition-[opacity,translate] duration-200 ease-ui',
+          personal ? 'border-line bg-cream' : 'border-line bg-ground',
+          look === 'bar' ? 'opacity-100' : 'opacity-0',
+          hidden && 'max-nav:-translate-y-full',
+        )}
+      />
+      <div
+        className={cx(
+          'wrap relative flex items-center justify-between gap-4 transition-[padding,translate] duration-200 ease-ui',
+          look === 'top' ? 'py-4 nav:py-[clamp(1.25rem,3.3svh,2.0625rem)]' : 'py-3 nav:py-[13px]',
+          hidden && 'max-nav:-translate-y-full',
+        )}
+      >
+        <Link
+          href="/"
+          className={cx(
+            'pointer-events-auto flex h-11 items-center text-[1.0625rem] font-[640] tracking-[-0.01em] [font-stretch:125%] transition-[opacity,visibility] duration-200 sm:text-[1.125rem]',
+            hidden && 'nav:invisible nav:opacity-0',
+          )}
+        >
+          Amitesh<span className="max-sm:sr-only">&nbsp;Soni</span>
+        </Link>
+
+        <div className="flex items-center gap-2 nav:gap-9">
+          <nav
+            aria-label="Sections"
+            className={cx(
+              'hidden items-center gap-[clamp(1.1rem,2.1vw,2.25rem)] text-base transition-[opacity,visibility] duration-200 nav:flex',
+              personal && 'font-semibold',
+              hidden && 'invisible opacity-0',
+              !hidden && 'pointer-events-auto',
+            )}
+          >
+            {links.filter((link) => !link.menuOnly).map((link) => {
+              const current = section === link.id
+              return (
+                <a
+                  key={link.id}
+                  href={href(link)}
+                  aria-current={current ? 'true' : undefined}
+                  className={cx(
+                    'relative py-2 after:absolute after:inset-x-0 after:bottom-0.5 after:h-0.5 after:bg-current after:transition-transform after:duration-200 after:ease-ui',
+                    current ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100',
+                    current && !personal && 'after:bg-accent',
+                  )}
+                >
+                  {link.label}
+                </a>
+              )
+            })}
+            {!personal && (
+              <a href={profile.resume} target="_blank" className="py-2 font-semibold text-accent-text hover:underline hover:underline-offset-4">
+                Resume
+              </a>
+            )}
+          </nav>
+          <ModeSwitch mode={mode} className="pointer-events-auto" />
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-label="Open the menu"
+            onClick={() => menu.current?.showModal()}
+            className="pointer-events-auto grid size-11 place-items-center rounded-sm nav:hidden"
+          >
+            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              <path d="M4 8.5h16M4 15.5h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <dialog
+        ref={menu}
+        aria-label="Menu"
+        onClick={(event) => (event.target as HTMLElement).closest('a') && menu.current?.close()}
+        className="pointer-events-auto m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-ground text-text backdrop:bg-ground"
+      >
+        <div className="wrap flex min-h-full flex-col pb-8 pt-4">
+          <div className="flex justify-end">
+            <button
+              type="button"
+              autoFocus
+              aria-label="Close the menu"
+              onClick={() => menu.current?.close()}
+              className="grid size-11 place-items-center rounded-sm"
+            >
+              <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
+          <nav aria-label="Menu">
+            <ul className="mt-4 flex flex-col">
+              {links.map((link) => (
+                <li key={link.id} className="border-b border-line">
+                  <a href={href(link)} className="heading flex min-h-14 items-center text-[1.625rem]">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="mt-auto flex flex-wrap gap-x-7 gap-y-1 pt-8 font-semibold">
+            <a href={profile.resume} target="_blank" className="flex min-h-11 items-center text-accent-text">
+              Resume
+            </a>
+            <a href={`mailto:${profile.email}`} className="flex min-h-11 items-center">
+              Email
+            </a>
+            <a href={profile.github.href} className="flex min-h-11 items-center">
+              GitHub
+            </a>
+            <a href={profile.linkedin.href} className="flex min-h-11 items-center">
+              LinkedIn
+            </a>
+          </div>
+        </div>
+      </dialog>
+    </header>
+  )
+}
+
+function atSectionTop() {
+  return [...document.querySelectorAll('[data-rest]')].some((element) => {
+    const { top } = element.getBoundingClientRect()
+    return top > -48 && top < 48
+  })
+}
