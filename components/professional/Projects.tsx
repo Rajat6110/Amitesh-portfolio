@@ -17,7 +17,7 @@ export function Projects({ projects }: { projects: Card[] }) {
   const featured = featuredFor(projects, role, defaultFeatured)
 
   return (
-    <section id="projects" tabIndex={-1} aria-labelledby="projects-title" className="contours">
+    <section id="projects" tabIndex={-1} aria-labelledby="projects-title" className="contours bg-ground">
       <h2 id="projects-title" className="sr-only">
         Projects
       </h2>

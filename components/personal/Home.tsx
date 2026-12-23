@@ -1,4 +1,4 @@
-import { Scene } from '@/components/ui/Scene'
+import { MountainView } from '@/components/ui/Scene'
 import { articles } from '@/content/articles'
 import { books } from '@/content/books'
 import { hobbies } from '@/content/hobbies'
@@ -25,8 +25,8 @@ export function Home() {
   ].filter((card) => card.show)
 
   return (
-    <section aria-labelledby="hero-title" className="full-screen relative isolate flex flex-col overflow-hidden">
-      <Scene priority name="day" alt="The same mountain in warm daylight, under a clear apricot sky." className="absolute inset-0 -z-10" />
+    <section data-window="home" aria-labelledby="hero-title" className="full-screen relative isolate flex flex-col overflow-hidden">
+      <MountainView priority name="day" alt="The same mountain in warm daylight, under a clear apricot sky." />
       <div className="wrap flex grow flex-col pb-7 pt-24 sm:pb-11 nav:pt-[max(8rem,14.9svh)]">
         <h1 id="hero-title" className="heading type-hero !leading-none">
           <span className="block sm:whitespace-nowrap">Same mountain, </span>

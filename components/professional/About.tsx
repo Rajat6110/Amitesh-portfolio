@@ -10,7 +10,7 @@ export function About() {
   if (!now) throw new Error(`"Working on now" points to a project that does not exist: ${about.now.project}`)
 
   return (
-    <section id="about" tabIndex={-1} aria-labelledby="about-title" className="contours">
+    <section id="about" tabIndex={-1} aria-labelledby="about-title" className="contours bg-ground">
       <div className="wrap grid items-start gap-x-[7%] gap-y-14 py-24 lg:grid-cols-[1.12fr_1fr] lg:py-36">
         <div>
           <SectionTitle id="about-title">{about.title}</SectionTitle>

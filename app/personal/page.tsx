@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function Personal() {
   const [shelf, desk, log, rest] = [visible(books), visible(articles), visible(treks), visible(hobbies)]
   return (
-    <div data-mode="personal" className="bg-ground text-text">
+    <div data-mode="personal" className="relative text-text">
       <main id="content" tabIndex={-1}>
         <Home />
         {shelf.length > 0 && <Books books={shelf} />}

@@ -1,0 +1,119 @@
+import { describe, expect, test } from 'vitest'
+import { createPace } from '@/components/stage/pace'
+import { density, paintingFor } from '@/components/stage/paintings'
+import { beats } from '@/motion/intro'
+import { sceneAt, type Facts } from '@/motion/scene'
+import { poses, viewRect } from '@/three/terrain/frame'
+import { restingState } from '@/three/terrain/states'
+
+const rect = viewRect('home', 1440, 900)
+const home: Facts = { view: 'home', mode: 'professional', cut: 'wide', rect, passed: 0, pointer: { x: 0, y: 0 }, act: null }
+
+describe('what the mountain shows', () => {
+  test('is the still picture when nothing happens, so the two can be swapped unseen', () => {
+    expect(sceneAt(home)).toEqual({ state: restingState('home', 'professional', 'wide'), pose: poses.home })
+    expect(sceneAt({ ...home, mode: 'personal' })).toEqual({ state: restingState('home', 'personal', 'wide'), pose: poses.home })
+    expect(sceneAt({ ...home, view: 'summit' })).toEqual({ state: restingState('summit', 'professional', 'wide'), pose: poses.summit })
+  })
+
+  test('leans a little towards the pointer, and never far', () => {
+    const right = sceneAt({ ...home, pointer: { x: 1, y: 1 } }).pose.eye
+    const left = sceneAt({ ...home, pointer: { x: -1, y: -1 } }).pose.eye
+    expect(right[0]).toBeGreaterThan(poses.home.eye[0])
+    expect(left[0]).toBeLessThan(poses.home.eye[0])
+    expect(Math.hypot(right[0] - left[0], right[1] - left[1])).toBeLessThan(0.16)
+  })
+
+  test('climbs while Home is scrolled away', () => {
+    const { pose } = sceneAt({ ...home, passed: 1 })
+    expect(pose.eye[1]).toBeGreaterThan(poses.home.eye[1])
+    expect(pose.eye[2]).toBeGreaterThan(poses.home.eye[2])
+    expect(pose.eye[2] - poses.home.eye[2]).toBeLessThan(0.3)
+  })
+
+  test('rises out of the clouds on the way to the summit', () => {
+    const below = sceneAt({ ...home, view: 'summit', passed: 1 }).state.mist
+    const above = sceneAt({ ...home, view: 'summit', passed: 0 }).state.mist
+    expect(below).toBeGreaterThan(above + 0.4)
+  })
+
+  test('starts at first light after the switch and ends in full daylight', () => {
+    const day = (t: number) => sceneAt({ ...home, mode: 'personal', act: { name: 'sunrise', t } }).state
+    expect(day(0).noon).toBe(0)
+    expect(day(0.7).noon).toBeGreaterThan(0.2)
+    expect(day(0.7).noon).toBeLessThan(0.9)
+    expect(day(1.6)).toEqual(restingState('home', 'personal', 'wide'))
+  })
+
+  test('lets the sun go down and lights the trail again on the way back', () => {
+    const night = (t: number) => sceneAt({ ...home, act: { name: 'nightfall', t } }).state
+    expect(night(0).sun).toBeGreaterThan(1.1)
+    expect(night(0).trail).toBe(0)
+    expect(night(0.8).trail).toBeGreaterThan(0.3)
+    expect(night(1.8)).toEqual(restingState('home', 'professional', 'wide'))
+  })
+
+  test('ignores the pointer until the intro has landed', () => {
+    const still = sceneAt({ ...home, act: { name: 'intro', t: 3 } })
+    expect(sceneAt({ ...home, act: { name: 'intro', t: 3 }, pointer: { x: 1, y: 1 } })).toEqual(still)
+    const landed = sceneAt({ ...home, act: { name: 'intro', t: beats.end }, pointer: { x: 1, y: 1 } })
+    expect(landed.pose.eye[0]).toBeGreaterThan(poses.home.eye[0])
+  })
+})
+
+describe('the painting for a screen', () => {
+  test('has at least as many pixels as the screen shows', () => {
+    expect(paintingFor('night', 1440, 900, 1)).toMatchObject({ src: '/rock/night-wide-2392.avif', cut: 'wide' })
+    expect(paintingFor('night', 1440, 900, 2)).toMatchObject({ src: '/rock/night-wide-3680.avif' })
+    expect(paintingFor('day', 820, 1180, 2)).toMatchObject({ src: '/rock/day-tablet-2016.avif', cut: 'tablet' })
+    expect(paintingFor('day', 390, 844, 2)).toMatchObject({ src: '/rock/day-phone-1365.avif', cut: 'phone' })
+    expect(paintingFor('summit', 820, 1180, 2)).toMatchObject({ src: '/rock/summit-phone-1480.avif', cut: 'phone' })
+  })
+})
+
+describe('sharpness', () => {
+  test('follows the screen, up to twice the size and a sensible number of pixels', () => {
+    expect(density(1440, 900, 1)).toBe(1)
+    expect(density(1440, 900, 2)).toBe(2)
+    expect(density(390, 844, 3)).toBe(2)
+    const large = density(2560, 1440, 2)
+    expect(large).toBeLessThan(2)
+    expect(large).toBeGreaterThanOrEqual(1)
+    expect(large * large * 2560 * 1440).toBeLessThan(7_000_000)
+    expect(density(3840, 2160, 1)).toBeLessThan(1)
+  })
+})
+
+describe('the pace', () => {
+  const run = (pace: ReturnType<typeof createPace>, seconds: number, frames: number) => {
+    for (let i = 0; i < frames; i++) pace.frame(seconds)
+  }
+
+  test('keeps full sharpness on a fast device', () => {
+    const pace = createPace()
+    run(pace, 1 / 60, 300)
+    expect(pace.scale).toBe(1)
+  })
+
+  test('draws fewer pixels while things move on a slow device', () => {
+    const pace = createPace()
+    run(pace, 1 / 25, 20)
+    expect(pace.scale).toBeLessThan(1)
+    run(pace, 1 / 25, 400)
+    expect(pace.scale).toBeGreaterThanOrEqual(0.5)
+  })
+
+  test('does not judge a single slow frame, or the pause before a movement', () => {
+    const pace = createPace()
+    for (let i = 0; i < 30; i++) pace.frame(i % 10 === 0 ? 0.3 : 1 / 60)
+    expect(pace.scale).toBe(1)
+  })
+
+  test('says when even the smallest size is too slow, so the still pictures can take over', () => {
+    const pace = createPace()
+    run(pace, 1 / 60, 100)
+    expect(pace.tooSlow).toBe(false)
+    run(pace, 1 / 6, 200)
+    expect(pace.tooSlow).toBe(true)
+  })
+})

@@ -150,6 +150,7 @@ export function createWorld(model: Model) {
       map.magFilter = LinearFilter
       map.flipY = false
       map.needsUpdate = true
+      paintings.get(name)?.map.dispose()
       paintings.set(name, { map, part: { x, y, width, height } })
     },
     /** The part of the design on screen, and the size of the canvas in device pixels. */
