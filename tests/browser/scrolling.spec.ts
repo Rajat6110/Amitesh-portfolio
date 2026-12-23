@@ -104,6 +104,66 @@ test('with less motion the page scrolls the way the browser does it', async ({ p
   expect(await page.locator('#projects').evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBe(80)
 })
 
+test.describe('in Personal', () => {
+  test.use({ viewport: { width: 1440, height: 900 } })
+
+  for (const name of ['Books', 'Treks']) {
+    test(`the link to ${name} leads to the very top of the section, where the full header has room`, async ({ page }) => {
+      await open(page, '/personal?scene=still')
+      await page.locator('body > header nav').getByRole('link', { name, exact: true }).click()
+      await expect.poll(() => page.locator(`#${name.toLowerCase()}`).evaluate((e) => Math.abs(Math.round(e.getBoundingClientRect().top)))).toBe(0)
+      await expect(page.locator('body > header')).toHaveAttribute('data-look', 'top')
+    })
+  }
+
+  for (const height of [900, 1300]) {
+    test(`the menu marks the section a link led to, in a window ${height} pixels high`, async ({ page }) => {
+      await page.setViewportSize({ width: 2560, height })
+      await open(page, '/personal?scene=still')
+      const menu = page.locator('body > header nav')
+      for (const name of ['Treks', 'Other hobbies', 'Books', 'Writing']) {
+        // From the keyboard, so the pointer does not rest on the menu.
+        await menu.getByRole('link', { name, exact: true }).press('Enter')
+        await expect(menu.locator('[aria-current=true]')).toHaveText(name)
+      }
+    })
+  }
+
+  for (const width of [390, 768, 1200, 1440, 1920]) {
+    test(`at ${width} pixels no title slides under the words of the header`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/personal?scene=still')
+      await page.evaluate(() => document.fonts.ready)
+      const touching = await page.evaluate(async () => {
+        const found: string[] = []
+        const header = document.querySelector<HTMLElement>('body > header')!
+        const box = (node: Node) => {
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          return range.getBoundingClientRect()
+        }
+        for (const title of document.querySelectorAll<HTMLElement>('main h2')) {
+          const start = title.closest('section')!.getBoundingClientRect().top + scrollY
+          for (let y = Math.max(0, start - 60); y <= start + 90; y += 6) {
+            window.scrollTo({ top: y, behavior: 'instant' })
+            for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
+            // On its solid bar the header covers whatever passes below it. Otherwise its words stand directly on the page.
+            if (header.dataset.look !== 'top') continue
+            const { left, right, top, bottom } = box(title)
+            const air = (bottom - top - parseFloat(getComputedStyle(title).fontSize) * 0.72) / 2
+            for (const part of header.querySelectorAll('[data-wordmark], nav a, [data-side]')) {
+              const b = box(part)
+              if (b.width && b.left < right && b.right > left && b.top < bottom - air && b.bottom > top + air) found.push(`${title.textContent} under ${part.textContent} at ${Math.round(y - start)}`)
+            }
+          }
+        }
+        return found
+      })
+      expect(touching).toEqual([])
+    })
+  }
+})
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true })
   test('scrolling is left to the phone, and links glide', async ({ page }) => {

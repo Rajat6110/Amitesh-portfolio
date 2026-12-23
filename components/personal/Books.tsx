@@ -25,8 +25,8 @@ export function Books({ books }: { books: Book[] }) {
   const next = books.filter((b) => b.shelf === 'next')
 
   return (
-    <section id="books" data-rest="0" tabIndex={-1} aria-labelledby="books-title" className="overflow-x-clip bg-apricot">
-      <div className="wrap pb-16 pt-16 nav:pt-20">
+    <section id="books" data-rest="1184" tabIndex={-1} aria-labelledby="books-title" className="overflow-x-clip bg-apricot nav:-scroll-mt-20">
+      <div className="wrap pb-16 pt-16 nav:pt-28">
         <h2 id="books-title" className="heading text-[clamp(2.25rem,3.75vw,4.25rem)]">
           On the shelf
         </h2>
