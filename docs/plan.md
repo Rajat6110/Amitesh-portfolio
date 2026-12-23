@@ -1,15 +1,15 @@
 # Plan
 
-Approved. The site is built in the six steps of the brief, and work stops for a review after steps 1, 3 and 5.
+Approved, and built in the six steps of the brief.
 
 | Step | What | State |
 |---|---|---|
 | 1 | Plan and content check | Done, approved |
 | 2 | Content files, layout, header, switch, every section, without animation | Done |
-| 3 | Every screen size, keyboard and screen reader support | Done, waiting for review |
-| 4 | The mountain as a live 3D scene, with the still pictures as the fallback | Next |
-| 5 | Intro, trail, scroll scenes and the switch from night to day | After 4 |
-| 6 | Speed, titles and social images, sitemap, last tests, README | After 5 |
+| 3 | Every screen size, keyboard and screen reader support | Done |
+| 4 | The mountain as a live 3D scene, with the still pictures as the fallback | Done |
+| 5 | Intro, trail, scroll scenes and the switch from night to day | Done |
+| 6 | Speed, titles and social images, sitemap, last tests, README | Done |
 
 What changed since the plan was approved:
 
@@ -102,17 +102,7 @@ marked `sample: true` in `/content`. A section that still holds only samples is 
 
 ## 5. File structure
 
-```
-app/            layout, / , /personal, /projects/[slug], not-found, sitemap, social images
-components/     header, switch, ui, sections/professional, sections/personal, diagrams
-three/          canvas, terrain (height function, points, wireframe, solid), trail, core sample, camera
-motion/         shared easings, scroll scenes, intro timeline
-content/        profile, roles, projects, learnings, experience, skills, certifications,
-                books, articles, treks, hobbies (all typed)
-lib/            role ordering, seen-intro flag, WebGL check
-public/         resume, fonts, still images for no-WebGL
-tests/          content checks, role ordering, switch, keyboard, 375 px
-```
+The README lists the folders as they are now.
 
 The site is a static build, so it can replace the current one at the address already printed on the resume.
 

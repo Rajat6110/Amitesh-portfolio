@@ -16,7 +16,7 @@ export const profile = {
       'I learned the basics by hand, one notebook at a time. Then I took them to work: two data science internships, and a freelance role where I sat with the client and built the recommender for their shop.',
       'What I care about most is whether the answer is true. My agents show their sources, my models have to beat a simple rule first, and my write-ups say what does not work yet.',
     ],
-    /** Add a picture to /public and its path here, for example { src: '/amitesh.jpg', alt: 'Amitesh at a camp' }. */
+    /** `npm run photo -- me.jpg` prepares a photo and says what to write here, for example { src: '/photos/me.webp', alt: 'Amitesh at a camp' }. */
     photo: null as { src: string; alt: string } | null,
     now: {
       text: ', an agent that reads the job market before you post a role.',
