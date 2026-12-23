@@ -22,7 +22,7 @@ export function Projects({ projects }: { projects: Card[] }) {
   const featured = featuredFor(projects, role, defaultFeatured)
 
   return (
-    <section id="projects" tabIndex={-1} aria-labelledby="projects-title" className="contours bg-ground">
+    <section id="projects" tabIndex={-1} aria-labelledby="projects-title" className="contours settle relative isolate bg-ground [--settle:#101011]">
       <h2 id="projects-title" className="sr-only">
         Projects
       </h2>
@@ -41,7 +41,7 @@ function Featured({ project, place, total }: { project: Card; place: number; tot
     { label: 'Built', text: project.built },
   ]
   return (
-    <article aria-labelledby={`${project.slug}-title`} className="border-t border-line/60 first-of-type:border-t-0 pin-xl:h-[190svh]">
+    <article aria-labelledby={`${project.slug}-title`} className="border-t border-line/60 first-of-type:border-t-0 pin-xl:h-[190svh] pin-xl:border-t-0">
       <div data-pinned className="xl:flex xl:min-h-[46rem] xl:items-center pin-xl:sticky pin-xl:top-0 pin-xl:h-svh pin-xl:min-h-0 pin-xl:pt-12">
         <div className="wrap grid items-center gap-x-[3.5%] gap-y-12 py-20 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:py-24 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.38fr)] pin-xl:py-0">
           <div>

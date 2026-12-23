@@ -350,6 +350,62 @@
   }
 }
 
+/* The mountain goes on for a bit below the first screen and dissolves into the next section. */
+@layer components {
+  .fade-home {
+    --into: var(--ground);
+    --haze: 72%;
+    height: min(26svh, 34vw);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--into) var(--haze), transparent) 0%,
+      color-mix(in srgb, var(--into) calc(var(--haze) * 0.72 + 28%), transparent) 38%,
+      color-mix(in srgb, var(--into) calc(var(--haze) * 0.18 + 82%), transparent) 74%,
+      var(--into) 100%
+    );
+    @media (width >= 64rem) {
+      --haze: 55%;
+    }
+    [data-mode='personal'] & {
+      --haze: 0%;
+    }
+    @media print {
+      display: none;
+    }
+  }
+}
+
+/* A section that starts with a picture or a pattern comes out of the colour of the section before it (melt),
+   and one that ends with a pattern goes into the colour of the next (settle). */
+@layer components {
+  .melt::before,
+  .settle::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    height: 8rem;
+    pointer-events: none;
+    background: linear-gradient(
+      var(--towards),
+      var(--edge) 0%,
+      color-mix(in srgb, var(--edge) 78%, transparent) 26%,
+      color-mix(in srgb, var(--edge) 40%, transparent) 54%,
+      color-mix(in srgb, var(--edge) 12%, transparent) 80%,
+      transparent 100%
+    );
+  }
+  .melt::before {
+    --edge: var(--melt);
+    --towards: 180deg;
+    inset: 0 0 auto;
+  }
+  .settle::after {
+    --edge: var(--settle);
+    --towards: 0deg;
+    inset: auto 0 0;
+  }
+}
+
 /* Contour lines are the only background pattern. */
 @utility contours {
   background-image: url('/patterns/contours.svg');
@@ -433,6 +489,10 @@
   }
   .next-camp {
     opacity: var(--next, 1);
+  }
+  /* From the last tent, at 1130 of 1600, to the right edge. */
+  .way-beyond {
+    clip-path: inset(0 calc((1 - var(--next, 1)) * 29.375%) 0 0);
   }
   .climb-light {
     background: #fff3e6;
@@ -539,6 +599,14 @@
 }
 .map-lit {
   animation: appear 0.3s var(--ease-ui);
+}
+/* The outer lines run out softly at the top, and on very wide screens at the right as well. */
+.map-sheet {
+  mask-image: linear-gradient(180deg, transparent, #000 13%);
+  @media (width >= 120.1rem) {
+    mask-image: linear-gradient(180deg, transparent, #000 13%), linear-gradient(90deg, #000 93%, transparent);
+    mask-composite: intersect;
+  }
 }
 .map-light,
 .map-warmth {

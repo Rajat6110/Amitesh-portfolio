@@ -10,8 +10,8 @@ export function About() {
   if (!now) throw new Error(`"Working on now" points to a project that does not exist: ${about.now.project}`)
 
   return (
-    <section id="about" tabIndex={-1} aria-labelledby="about-title" className="contours bg-ground">
-      <div className="wrap grid items-start gap-x-[7%] gap-y-14 py-24 lg:grid-cols-[1.12fr_1fr] lg:py-36">
+    <section id="about" tabIndex={-1} aria-labelledby="about-title" className="contours melt relative isolate bg-ground bg-bottom-left [--melt:#0e0e0f]">
+      <div className="wrap grid items-start gap-x-[7%] gap-y-14 pb-24 pt-16 lg:grid-cols-[1.12fr_1fr] lg:pb-28 lg:pt-20 pin-xl:pb-8">
         <div>
           <SectionTitle id="about-title">{about.title}</SectionTitle>
           <div className="type-lede mt-8 flex max-w-[39rem] flex-col gap-5 text-[#d3d2d1] lg:mt-10">

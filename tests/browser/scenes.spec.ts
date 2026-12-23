@@ -99,6 +99,26 @@ test.describe('on a laptop', () => {
     await expect(card).toHaveAttribute('aria-live', 'off')
   })
 
+  test('the way beyond the last camp is only drawn from there, so it never runs through a label', async ({ page }) => {
+    await open(page)
+    /** How much of the dotted line to the right of the last tent can be seen, from 0 to 1. */
+    const beyond = () =>
+      page.locator('[data-climb=beyond]').evaluate((sheet) => {
+        const right = /inset\(\S+ (?:calc\()?([\d.]+)%/.exec(getComputedStyle(sheet).clipPath)?.[1]
+        return Number(getComputedStyle(sheet).opacity) * (1 - Number(right ?? 0) / 29.375)
+      })
+    await scrollTo(page, '#experience', 0.4)
+    await page.waitForTimeout(500)
+    await expect.poll(beyond).toBeCloseTo(0, 2)
+    await page.evaluate(() => window.scrollTo(0, document.querySelector('#experience')!.getBoundingClientRect().bottom + scrollY - innerHeight))
+    await expect.poll(beyond).toBeCloseTo(1, 2)
+    // Without the pinned scene every camp can be chosen at any time, and the same holds.
+    await page.setViewportSize({ width: 1440, height: 520 })
+    await expect.poll(beyond).toBeCloseTo(1, 2)
+    await page.locator('#experience button').nth(1).click()
+    await expect.poll(beyond).toBe(0)
+  })
+
   test('choosing a camp walks there, with the mouse and the keyboard', async ({ page }) => {
     await open(page)
     await scrollTo(page, '#experience', 0.1)
