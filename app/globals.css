@@ -512,8 +512,202 @@
   ::before,
   ::after {
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- answers to a click or the pointer ---------- */
+
+/* The phone menu rolls down over the page and up again. */
+.menu {
+  clip-path: inset(0 0 100% 0);
+  pointer-events: none;
+  transition:
+    clip-path 0.3s var(--ease-ui),
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+  &[open] {
+    clip-path: inset(0 0 0% 0);
+    pointer-events: auto;
+    @starting-style {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+}
+.map-lit {
+  animation: appear 0.3s var(--ease-ui);
+}
+.map-light,
+.map-warmth {
+  transition: transform 0.6s var(--ease-scene);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+.leaning > li > * {
+  transition:
+    transform 0.25s var(--ease-ui),
+    background-color 0.2s var(--ease-ui),
+    box-shadow 0.25s var(--ease-ui);
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    li:hover > & {
+      background-color: #333134;
+      box-shadow: 0 1.4rem 2.6rem -0.9rem #000;
+      transform: perspective(48rem) translateZ(1.1rem) rotateX(calc(var(--y, 0) * -7deg)) rotateY(calc(var(--x, 0) * 6deg));
+    }
+  }
+}
+
+/* ---------- books ---------- */
+
+/* The idea stays in sight while the boards scroll by, below the header when that is there. */
+.shelf-note {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding-block: 0.75rem;
+  background: linear-gradient(var(--color-apricot) calc(100% - 1.25rem), transparent);
+  transition: top 0.2s var(--ease-ui);
+  html:has([data-look='bar']) & {
+    top: 4.25rem;
+  }
+}
+/* One board below every row of books. */
+.boards {
+  background-image: repeating-linear-gradient(180deg, transparent 0 18.75em, #7e2f1e 18.75em 19.625em, transparent 19.625em 21.125em);
+}
+
+/* A book is a real box. On the shelf only its spine is in sight. Pulled out, it tips forward and turns to show its cover. */
+.book {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  color: var(--ink);
+  perspective: 70em;
+  z-index: 0;
+  transition: z-index 0s 0.5s;
+  &:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+  --deep: calc(var(--h) * 0.68);
+}
+.book-body,
+.book-body > * {
+  position: absolute;
+  inset: 0;
+}
+.book-body {
+  transform-style: preserve-3d;
+  transform-origin: 50% 60% calc(var(--deep) / -2);
+  transition:
+    transform 0.5s var(--ease-scene),
+    translate 0.5s 0.06s var(--ease-scene),
+    rotate 0.35s 0.2s var(--ease-ui);
+}
+.book-spine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(90deg, #ffffff2b 0 6px, #ffffff00 6px calc(100% - 6px), #0000001a calc(100% - 6px)) var(--back);
+  > span {
+    max-height: calc(100% - 1.5em);
+    font-size: 1.0625em;
+    font-weight: 600;
+    line-height: 1;
+    writing-mode: vertical-rl;
+  }
+}
+.book-body > .book-cover {
+  inset: 0 auto 0 100%;
+  width: var(--deep);
+  transform-origin: left;
+  transform: rotateY(90deg);
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 1.1em 0.8em 1em 1.35em;
+  text-align: left;
+  font-size: 0.9375em;
+  line-height: 1.2;
+  background: linear-gradient(90deg, #00000026 0 0.35em, #ffffff2e 0.35em 0.5em, #0000 0.5em) var(--back);
+  > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.42;
+  }
+  > span {
+    position: relative;
+  }
+  > .subheading {
+    line-height: 1.12;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}
+/* The pages between the covers, seen from above. */
+.book-body > .book-top {
+  inset: auto 0 100%;
+  height: var(--deep);
+  transform-origin: bottom;
+  transform: rotateX(90deg);
+  backface-visibility: hidden;
+  border: solid var(--back);
+  border-width: 0 0.19em;
+  background: repeating-linear-gradient(90deg, #d9c4a3 0 1px, #fbeed8 1px 0.19em);
+}
+.book-shadow {
+  position: absolute;
+  inset: 10% -45% 3% -45%;
+  border-radius: 40%;
+  background: #2a1512;
+  filter: blur(1.1em);
+  opacity: 0;
+  translate: var(--shift, 0) 0;
+  transition: opacity 0.3s var(--ease-ui);
+}
+@media (hover: hover) {
+  .book:hover .book-body {
+    translate: 0 -0.8em 1em;
+    rotate: x -9deg;
+    transition-delay: 0s;
+    transition-duration: 0.25s;
+    transition-timing-function: var(--ease-ui);
+  }
+}
+.book[aria-pressed='true'] {
+  z-index: 10;
+  transition-delay: 0s;
+  /* The ring turns with the book. */
+  &:focus-visible {
+    outline-color: transparent;
+    .book-cover,
+    .book-spine {
+      outline: 3px solid var(--focus);
+    }
+  }
+  .book-body {
+    translate: var(--shift, 0) -1.15em 4em;
+    rotate: x -7deg;
+    transform: rotateY(-52deg);
+    transition:
+      rotate 0.3s var(--ease-ui),
+      translate 0.6s 0.04s var(--ease-scene),
+      transform 0.7s 0.1s var(--ease-scene);
+  }
+  .book-shadow {
+    opacity: 0.36;
+    transition: opacity 0.5s 0.2s var(--ease-ui);
   }
 }
 
@@ -527,6 +721,7 @@
   top: var(--rest);
   width: var(--wide);
   max-width: none;
+  transition: transform 0.9s var(--ease-scene);
   transform: translate(clamp(50cqw - 100%, var(--x), -50cqw), clamp(100cqh - var(--rest) - 100%, var(--y), -1 * var(--rest)));
   @media (width >= 48rem) {
     --wide: max(163cqw, 107.2cqh);
@@ -542,6 +737,34 @@
   }
 }
 
+/* The walk is drawn from the first pin to the last when the map comes into view. */
+.trek-walk {
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 1.8s var(--ease-scene);
+  [data-waiting] & {
+    stroke-dashoffset: 1;
+    transition: none;
+  }
+}
+/* A ring runs out from the chosen pin once, to lead the eye there. */
+.trek-ping {
+  opacity: 0;
+  transform-origin: 22px 26px;
+  animation: ping 1s 0.35s var(--ease-ui);
+}
+@keyframes ping {
+  from {
+    opacity: 0.9;
+    stroke-width: 5px;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    stroke-width: 1px;
+    transform: scale(2.4);
+  }
+}
+
 /* A pin's name sits beside it. It changes sides where the panel ends too soon, and goes when its pin is out of sight. */
 .pin-name:not(.sr-only) {
   @media (width >= 64rem) {
@@ -551,6 +774,7 @@
     left: 50%;
     top: 3px;
     opacity: min(sign(50cqw - var(--off)), sign(50cqw + var(--off)));
+    transition: opacity 0.3s 0.3s var(--ease-ui);
     transform: translateX(26px);
     transform: translateX(calc(26px - var(--tight) * (100% + 52px)));
     &[data-side='left'] {

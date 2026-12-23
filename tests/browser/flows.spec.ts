@@ -119,7 +119,7 @@ test('books show their idea and treks move the map', async ({ page }) => {
   const pin = page.locator('.trek-map')
   const before = await pin.evaluate((el) => getComputedStyle(el).transform)
   await page.locator('#treks li button').nth(1).click()
-  await expect(page.locator('#treks figure')).toContainText('Second trek')
+  await expect(page.locator('#treks figure:not([inert])')).toContainText('Second trek')
   await expect.poll(() => pin.evaluate((el) => getComputedStyle(el).transform)).not.toBe(before)
 })
 
