@@ -16,8 +16,9 @@ export async function openStage(entry = 'scripts/stills/page.ts') {
     const path = new URL(req.url, 'http://stage').pathname
     if (path === '/') return res.setHeader('content-type', 'text/html').end('<!doctype html><style>body{margin:0}canvas{display:block}</style><canvas></canvas><script type="module" src="/page.js"></script>')
     if (path === '/page.js') return res.setHeader('content-type', 'text/javascript').end(script)
-    const file = `${root}.cache${path}`
-    if (path.startsWith('/terrain/') && !path.includes('..') && existsSync(file)) return createReadStream(file).pipe(res)
+    // Finished files first, then what the build steps left behind.
+    const file = ['public', '.cache'].map((folder) => `${root}${folder}${path}`).find((f) => existsSync(f))
+    if (/^\/(terrain|rock)\/[\w.-]+$/.test(path) && file) return createReadStream(file).pipe(res)
     res.statusCode = 404
     res.end()
   })
