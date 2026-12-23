@@ -1,6 +1,6 @@
 import { poses, type Cut, type DesignRect, type Pose } from '../three/terrain/frame.ts'
 import { mixStates, restingState, type WorldState } from '../three/terrain/states.ts'
-import { ease, mix, part } from './easing.ts'
+import { ease, mix, part, swing } from './easing.ts'
 
 /** The approved storyboard, in seconds. */
 export const beats = {
@@ -20,9 +20,6 @@ export const beats = {
   landed: 7.1,
   end: 7.2,
 }
-
-/** A gentle start and a gentle stop. */
-export const swing = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2
 
 /**
  * The whole intro as one function of time. The home screen is its last frame, so there is no cut.

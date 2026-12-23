@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { useEffect, useLayoutEffect, useRef } from 'react'
+import { whenQuiet } from '@/lib/quiet'
 import { stage } from './stage'
 import { onCalm, openContext, sceneWish } from './support'
 
@@ -17,7 +18,7 @@ export function Stage() {
 
   useEffect(() => {
     let stop = () => {}
-    const cancel = whenQuiet(() => {
+    const cancel = whenReady(() => {
       stop = begin(box.current!)
     })
     const point = (event: PointerEvent) => {
@@ -38,24 +39,11 @@ export function Stage() {
   return <div ref={box} aria-hidden className="stage" />
 }
 
-/** The words come first. The scene starts loading once the page is there and has nothing better to do. */
-function whenQuiet(start: () => void) {
-  if (document.documentElement.dataset.intro) {
-    start()
-    return () => {}
-  }
-  let timer = 0
-  const idle = () => {
-    if ('requestIdleCallback' in window) timer = requestIdleCallback(start, { timeout: 2000 })
-    else timer = setTimeout(start, 300) as unknown as number
-  }
-  if (document.readyState === 'complete') idle()
-  else window.addEventListener('load', idle, { once: true })
-  return () => {
-    window.removeEventListener('load', idle)
-    if ('cancelIdleCallback' in window) cancelIdleCallback(timer)
-    else clearTimeout(timer)
-  }
+/** The intro is played on the mountain, so it cannot wait. */
+function whenReady(start: () => void) {
+  if (!document.documentElement.dataset.intro) return whenQuiet(start)
+  start()
+  return () => {}
 }
 
 function begin(box: HTMLElement) {
