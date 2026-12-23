@@ -1,13 +1,13 @@
 import type { Mode } from '../components/site/nav.ts'
 import { poses, type Cut, type DesignRect, type Pose, type View } from '../three/terrain/frame.ts'
 import { restingState, type WorldState } from '../three/terrain/states.ts'
-import { mix, part, swing } from './easing.ts'
+import { ease, mix, part, swing } from './easing.ts'
 import { beats, descend, introAt } from './intro.ts'
 
 /** A piece of movement with a beginning and an end, and how many seconds of it have passed. */
 export type Act = { name: 'intro' | 'sunrise' | 'nightfall' | 'signal'; t: number }
 /** How long each one takes, in seconds. */
-export const actLength: Record<Act['name'], number> = { intro: beats.end, sunrise: 1.5, nightfall: 1.7, signal: 2.2 }
+export const actLength: Record<Act['name'], number> = { intro: beats.end, sunrise: 1.5, nightfall: 1.7, signal: 1.6 }
 
 export type Facts = {
   view: View
@@ -43,8 +43,10 @@ export function sceneAt({ view, mode, cut, rect, passed, pointer, act }: Facts):
         trail: part(t, 0.1, 1.45, descend),
         head: part(t, 0, 0.1) * (1 - part(t, 1.4, actLength.nightfall)),
       }
-    } else if (name === 'signal' && state.trail === 1) {
-      state = { ...state, pulse: mix(-0.1, 1.1, part(t, 0, actLength.signal, swing)) }
+    } else if (name === 'signal' && mode === 'professional' && view === 'home') {
+      // A light runs up the finished trail and goes out at the summit.
+      const { signal } = actLength
+      state = { ...state, pulse: 1 - part(t, 0, signal * 0.85, ease.turn), head: part(t, 0, 0.15) * (1 - part(t, signal * 0.8, signal)) }
     }
   }
 

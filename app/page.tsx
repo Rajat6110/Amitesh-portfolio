@@ -14,7 +14,7 @@ export default function Professional() {
     <div data-mode="professional" className="relative text-text">
       <AltitudeLine />
       <main id="content" tabIndex={-1}>
-        <Hero />
+        <Hero projects={projects.map(({ slug, name }) => ({ slug, name }))} />
         <About />
         <Projects projects={projects.map(toCard)} />
         <Learnings />

@@ -1,13 +1,17 @@
 'use client'
 
+import * as m from 'motion/react-m'
 import Link from 'next/link'
 import { useRef, useState, type ReactNode } from 'react'
+import { Moving } from '@/components/ui/Moving'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { roles } from '@/content/roles'
 import type { SkillGroupId } from '@/content/types'
 import { cx } from '@/lib/cx'
 import { orderGroups } from '@/lib/order'
 import { useRole } from '@/lib/role'
+import { curves } from '@/motion/easing'
+import { RoleSelect } from './RoleSelect'
 
 export interface ShownSkill {
   id: string
@@ -56,10 +60,11 @@ export function SkillsView({ skills, names, groups, children }: Props) {
         <p className="mt-5 hidden max-w-[min(25.5rem,25.5vw)] text-[#d3d2d1] xl:block">
           {map ? 'Higher ground means more projects. Point at a skill to light up the work that used it.' : 'Choose a skill to see the work that used it.'}
         </p>
+        <RoleSelect label="Show for" className="pointer-events-auto mt-3 xl:mt-4 xl:flex xl:w-fit" />
         <button
           type="button"
           onClick={() => setView(map ? 'list' : 'map')}
-          className="pointer-events-auto mt-3 hidden min-h-11 font-semibold underline decoration-accent decoration-[1.5px] underline-offset-[7px] hover:text-accent xl:block"
+          className="pointer-events-auto hidden min-h-11 font-semibold underline decoration-accent decoration-[1.5px] underline-offset-[7px] hover:text-accent xl:block"
         >
           {map ? 'Switch to list view' : 'Switch to map view'}
         </button>
@@ -125,11 +130,15 @@ export function SkillsView({ skills, names, groups, children }: Props) {
         </div>
       )}
 
-      <div className={cx('wrap pb-4 pt-10', map && 'xl:hidden')}>
-        {orderGroups(groups, role).map((group) => (
-          <ListGroup key={group.id} group={group} skills={skills.filter((s) => s.group === group.id)} active={active} choose={setActive} />
-        ))}
-      </div>
+      <Moving>
+        <m.div layout="position" layoutRoot layoutDependency={current} transition={{ duration: 0 }} className={cx('wrap pb-4 pt-10 [overflow-anchor:none]', map && 'xl:hidden')}>
+          {orderGroups(groups, role).map((group) => (
+            <m.div key={group.id} layout="position" layoutDependency={current} transition={{ duration: 0.7, ease: curves.scene }}>
+              <ListGroup group={group} skills={skills.filter((s) => s.group === group.id)} active={active} choose={setActive} />
+            </m.div>
+          ))}
+        </m.div>
+      </Moving>
     </div>
   )
 }

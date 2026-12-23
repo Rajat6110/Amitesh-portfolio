@@ -274,6 +274,16 @@ export const wireFragment = /* glsl */ `
   }
 `
 
+/** How strongly a light on its way up shines on a place of the trail. Its tail fades behind it. */
+const passing = /* glsl */ `
+  uniform float uPulse;
+  uniform float uHead;
+  float passing(float place) {
+    float behind = place - uPulse;
+    return uHead * (behind > 0.0 ? exp(-behind / 0.1) : exp(-pow(behind / 0.012, 2.0)));
+  }
+`
+
 /** The trail itself: one continuous ribbon. */
 export const trailVertex = /* glsl */ `
   attribute vec3 before;
@@ -310,18 +320,17 @@ export const trailVertex = /* glsl */ `
 export const trailFragment = /* glsl */ `
   precision highp float;
   uniform float uTrail;      // how much of the trail has been drawn
-  uniform float uPulse;
   varying float vSide;
   varying float vHalf;
   varying float vProgress;
   varying float vFade;
+  ${passing}
   void main() {
     if (vProgress > uTrail) discard;
     float edge = 1.0 - smoothstep(vHalf - 0.75, vHalf + 0.75, abs(vSide));
     float alpha = edge * smoothstep(0.35, 0.65, vFade);
     if (alpha < 0.01) discard;
-    float pulse = exp(-pow((vProgress - uPulse) / 0.035, 2.0));
-    gl_FragColor = vec4(mix(vec3(1.0, 0.851, 0.702), vec3(1.0), pulse), alpha);
+    gl_FragColor = vec4(mix(vec3(1.0, 0.851, 0.702), vec3(1.0), passing(vProgress)), alpha);
   }
 `
 
@@ -329,17 +338,19 @@ export const trailFragment = /* glsl */ `
 export const glowVertex = /* glsl */ `
   attribute vec2 look;       // progress, fade at the ends
   uniform float uPixel;
-  uniform float uPulse;
   varying float vProgress;
   varying float vFade;
   varying float vCore;
+  varying float vPassing;
+  ${passing}
   void main() {
     vec4 eye = modelViewMatrix * vec4(position + vec3(0.0, 0.014, 0.0), 1.0);
     // Pulled towards the viewer, so the light spills onto the ground around it.
     eye.xyz *= 1.0 - 0.3 / length(eye.xyz);
     gl_Position = projectionMatrix * eye;
     float core = 1.7 * (1.0 + 1.6 / gl_Position.w) * 0.5;
-    float reach = core + 13.0 * (1.0 + 0.9 * exp(-pow((look.x - uPulse) / 0.035, 2.0)));
+    vPassing = passing(look.x);
+    float reach = core + 13.0 * (1.0 + 0.7 * vPassing);
     gl_PointSize = 2.0 * reach * uPixel;
     vCore = core / reach;
     vProgress = look.x;
@@ -353,12 +364,13 @@ export const glowFragment = /* glsl */ `
   varying float vProgress;
   varying float vFade;
   varying float vCore;
+  varying float vPassing;
   void main() {
     if (vProgress > uTrail) discard;
     float d = length(gl_PointCoord - 0.5) * 2.0;
     float q = max(0.0, d - vCore) / (1.0 - vCore);
     float glow = (exp(-q * q * 8.0) * 0.52 + exp(-q * 3.6) * 0.40) * (1.0 - smoothstep(0.55, 1.0, q));
-    gl_FragColor = vec4(vec3(0.8, 0.392, 0.153) * glow * vFade, 0.0);
+    gl_FragColor = vec4(mix(vec3(0.8, 0.392, 0.153), vec3(1.0, 0.62, 0.32), vPassing) * glow * vFade * (1.0 + 0.5 * vPassing), 0.0);
   }
 `
 

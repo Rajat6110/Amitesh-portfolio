@@ -28,7 +28,7 @@ export type WorldState = {
   /** How much of the trail is drawn, from the summit down, and how bright its leading point is. */
   trail: number
   head: number
-  /** A light that runs along the finished trail. Below 0 it is out. */
+  /** Where a light is that runs along the finished trail: 0 at the summit, 1 at the foot. Below 0 there is none. */
   pulse: number
   /** Height of the cloud sea in the summit view. 0 for none. */
   mist: number
