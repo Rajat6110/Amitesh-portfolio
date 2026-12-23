@@ -38,7 +38,8 @@ export function pitchCamps(trail: (progress: number) => Point, labels: Size[], s
   const taken: ({ left: number; top: number } & Size)[] = []
 
   return labels.map(({ width, height }, i) => {
-    const y = mix(top, bottom, mix(0.06, 0.95, i / Math.max(1, labels.length - 1)))
+    // The summit itself stays free.
+    const y = mix(top, bottom, mix(0.12, 0.95, i / Math.max(1, labels.length - 1)))
     const step = seen.findIndex((place) => place[1] >= y)
     const [campX, campY] = seen[step]!
 
