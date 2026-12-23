@@ -72,6 +72,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
       >
         <Link
           href="/"
+          data-wordmark
           className={cx(
             'pointer-events-auto flex h-11 items-center text-[1.0625rem] font-[640] [font-stretch:125%] transition-[opacity,visibility] duration-200 max-[23.4rem]:text-base sm:text-[1.125rem]',
             hidden && 'nav:invisible nav:opacity-0',
@@ -83,6 +84,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
         <div className={cx('flex items-center gap-2 max-[23.4rem]:gap-1', personal ? 'nav:gap-6' : 'nav:gap-9')}>
           <nav
             aria-label="Sections"
+            data-arrive="4"
             className={cx(
               'hidden items-center text-base transition-[opacity,visibility] duration-200 nav:flex',
               personal ? 'gap-6 font-semibold' : 'gap-[clamp(1.1rem,2.1vw,2.25rem)]',
@@ -118,6 +120,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
             type="button"
             aria-haspopup="dialog"
             aria-label="Open the menu"
+            data-arrive="5"
             onClick={() => menu.current?.showModal()}
             className="pointer-events-auto -mr-2.5 grid size-11 place-items-center rounded-sm nav:hidden"
           >

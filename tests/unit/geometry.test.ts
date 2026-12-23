@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { inflateSync } from 'node:zlib'
 import { describe, expect, test } from 'vitest'
-import { across, crossing, firstDots, fanMesh, pointCloud, ribbon, wires } from '@/three/terrain/geometry'
+import { firstDots } from '@/three/terrain/dots'
+import { across, crossing, fanMesh, pointCloud, ribbon, wires } from '@/three/terrain/geometry'
 import { heightAt, unpack } from '@/three/terrain/pack'
 
 const load = (name: string) => readFileSync(new URL(`../../public/terrain/${name}.bin`, import.meta.url))

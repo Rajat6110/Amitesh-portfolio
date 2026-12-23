@@ -59,7 +59,9 @@
   --breakpoint-lg: 64rem;
   --breakpoint-nav: 74rem;
   --breakpoint-xl: 80rem;
+  /* motion/easing.ts has the same curves for everything that is not moved by CSS. */
   --ease-ui: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-scene: cubic-bezier(0.55, 0, 0.15, 1);
 }
 
 @layer base {
@@ -150,6 +152,19 @@
   font-size: 0.9375rem;
   line-height: 1.5;
 }
+/* The six roles look the same on their buttons and in the intro, so one can turn into the other. */
+@utility type-role {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  @media (width >= 40rem) {
+    font-size: 1.0625rem;
+  }
+  @media (64rem <= width < 80rem) {
+    font-size: 1rem;
+  }
+}
 @utility italic-alt {
   font-family: var(--font-archivo-italic), Arial, sans-serif;
   font-style: italic;
@@ -202,6 +217,115 @@
   html[data-live~='day'] [data-still='day'],
   html[data-live~='summit'] [data-still='summit'] {
     opacity: 0;
+  }
+}
+
+/* ---------- intro ---------- */
+
+/* components/stage/premiere.ts explains the three marks: dots, play and land. */
+@layer components {
+  .intro {
+    display: none;
+    position: fixed;
+    inset: 0 0 auto;
+    height: 100vh;
+    height: 100lvh;
+    z-index: 60;
+    overflow: hidden;
+    contain: strict;
+  }
+  html[data-intro] .intro,
+  .intro[data-leaving] {
+    @media not print {
+      display: block;
+    }
+  }
+  html[data-intro='dots'] .intro,
+  .intro[data-leaving='dots'],
+  .intro:has([data-film]) {
+    background: #0e0e0f;
+  }
+  html[data-intro='play'] .stage {
+    z-index: 55;
+  }
+  .intro[data-leaving],
+  html[data-intro='land'] .intro {
+    pointer-events: none;
+  }
+
+  [data-dots] {
+    visibility: hidden;
+    html[data-intro='dots'] &,
+    [data-leaving='dots'] & {
+      visibility: visible;
+    }
+    circle {
+      animation: blink-on 0.25s both;
+    }
+  }
+  @keyframes blink-on {
+    from,
+    45% {
+      opacity: 0;
+    }
+    20%,
+    to {
+      opacity: 1;
+    }
+  }
+  /* A fixed step above the headline. Any larger, and browsers would take the name for the main content of the page,
+     which would then seem to load five seconds late. */
+  .intro-title {
+    font-size: min(11.4vw, 15vh);
+    text-rendering: geometricPrecision;
+    @media (width >= 40rem) {
+      font-size: min(1.36 * clamp(3.5rem, 6.125vw, 7.65rem), 15vh);
+    }
+  }
+  [data-camp] {
+    will-change: transform;
+  }
+  .camp-light {
+    background: #fff3e6;
+    scale: var(--lit, 0);
+    box-shadow:
+      0 0 0 3.5px #ff7a3370,
+      0 0 20px 7px #ff7a3399;
+  }
+  /* Larger than the buttons they turn into. The words are uncovered from the camp outwards. */
+  [data-label] {
+    font-size: min(1.125rem, 4.6vw);
+    @media (width >= 40rem) and (height >= 30rem) {
+      font-size: 1.4375rem;
+    }
+    clip-path: inset(-40% calc(110% - var(--read, 0%) * 1.2) -40% -1rem);
+    &[data-side='left'] {
+      clip-path: inset(-40% -1rem -40% calc(110% - var(--read, 0%) * 1.2));
+    }
+  }
+  html[data-intro='land'] {
+    [data-label] {
+      visibility: hidden;
+    }
+    .camp-light,
+    [data-skip] {
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    /* The large name turns into this one, so it stays empty until then. */
+    [data-wordmark] {
+      color: transparent !important;
+    }
+    [data-arrive] {
+      transition: none !important;
+    }
+    [data-role] {
+      transition: none !important;
+      transform-origin: 0 0;
+      color: #f2f1f0 !important;
+      border-color: color-mix(in srgb, #66666b var(--shell, 0%), transparent) !important;
+      background-color: color-mix(in srgb, #0e0e0fb8 var(--shell, 0%), transparent) !important;
+    }
   }
 }
 

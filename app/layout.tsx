@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Header } from '@/components/site/Header'
+import { firstVisit } from '@/components/stage/first-visit'
+import { Intro } from '@/components/stage/Intro'
 import { Stage } from '@/components/stage/Stage'
 import { Wipe } from '@/components/stage/Wipe'
 import type { NavLink } from '@/components/site/nav'
@@ -10,7 +12,7 @@ import { hobbies } from '@/content/hobbies'
 import { profile } from '@/content/profile'
 import { treks } from '@/content/treks'
 import { visible } from '@/lib/samples'
-import { siteUrl } from '@/lib/site'
+import { opening, siteUrl } from '@/lib/site'
 import { archivo, archivoItalic, archivoNarrow, archivoRupee } from './fonts'
 import './globals.css'
 
@@ -32,9 +34,15 @@ const personalNav: NavLink[] = [
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${archivo.variable} ${archivoItalic.variable} ${archivoNarrow.variable} ${archivoRupee.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${archivoItalic.variable} ${archivoNarrow.variable} ${archivoRupee.variable}`}>
+      {opening !== 'off' && (
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: firstVisit }} />
+        </head>
+      )}
       <body>
         <Stage />
+        <Intro />
         <Header personalNav={personalNav} />
         {children}
         <Wipe />

@@ -18,6 +18,13 @@ export async function changed(a: Buffer, b: Buffer) {
   return (count / (one!.length / 3)) * 1000
 }
 
+/** The same picture, one pixel further to the right. */
+export async function shifted(picture: Buffer) {
+  const { width, height } = await sharp(picture).metadata()
+  const rest = await sharp(picture).extract({ left: 0, top: 0, width: width - 1, height }).png().toBuffer()
+  return sharp(picture).composite([{ input: rest, left: 1, top: 0 }]).png().toBuffer()
+}
+
 /** The contrast between the lightest and the darkest pixel, measured as for text: 1 is a plain area, 21 is black on white. */
 export async function contrast(picture: Buffer) {
   const [all] = await pixels([picture])

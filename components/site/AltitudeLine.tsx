@@ -18,6 +18,7 @@ export function AltitudeLine() {
     <div
       ref={line}
       aria-hidden
+      data-arrive="5"
       className="group pointer-events-none fixed right-[clamp(0.9rem,1.94vw,1.94rem)] top-[30svh] z-40 hidden h-[39.5svh] w-px bg-paper/30 nav:block print:hidden"
     >
       <span className="absolute -top-2.5 right-[15px] text-[0.8125rem] leading-5 text-paper transition-opacity duration-200 group-data-moving:opacity-0">Summit</span>
