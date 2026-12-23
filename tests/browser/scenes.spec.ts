@@ -118,7 +118,8 @@ test.describe('on a laptop', () => {
     await open(page)
     for (const [selector, screens] of [[first, 0.5], ['#learnings', 0.3], ['#experience', 0.9]] as const) {
       await scrollTo(page, selector, screens)
-      await page.waitForTimeout(700)
+      // Until the scene has caught up and the totals have been counted.
+      await page.waitForTimeout(1300)
       const before = await page.screenshot({ clip: { x: 0, y: 90, width: 1440, height: 810 } })
       await page.evaluate(() => {
         new MutationObserver((_, watch) => {

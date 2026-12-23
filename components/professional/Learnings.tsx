@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { Count } from '@/components/ui/Count'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { layers, learnings } from '@/content/learnings'
 import { stack, view } from '@/three/core/layout'
@@ -16,7 +17,7 @@ const rows = [...layers].reverse().map((layer) => {
   if (!place) throw new Error(`There is no 3D layer called "${layer.id}"`)
   return { ...layer, ...place }
 })
-const total = (key: 'notebooks' | 'lines') => layers.reduce((sum, layer) => sum + layer[key], 0).toLocaleString('en-US')
+const total = (key: 'notebooks' | 'lines') => layers.reduce((sum, layer) => sum + layer[key], 0)
 
 export function Learnings() {
   return (
@@ -30,7 +31,9 @@ export function Learnings() {
             {(['notebooks', 'lines'] as const).map((key) => (
               <div key={key} className="flex flex-col-reverse">
                 <dt className="text-quiet">{key === 'lines' ? 'lines of code' : key}</dt>
-                <dd className="heading text-[2.25rem] tabular-nums">{total(key)}</dd>
+                <dd className="heading text-[2.25rem] tabular-nums">
+                  <Count to={total(key)} />
+                </dd>
               </div>
             ))}
           </dl>
