@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
+import { Glide } from '@/components/site/Glide'
 import { Header } from '@/components/site/Header'
 import { firstVisit } from '@/components/stage/first-visit'
 import { Intro } from '@/components/stage/Intro'
@@ -46,6 +47,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <Header personalNav={personalNav} />
         {children}
         <Wipe />
+        <Glide />
       </body>
     </html>
   )

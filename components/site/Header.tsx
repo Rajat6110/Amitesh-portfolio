@@ -133,6 +133,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
 
       <dialog
         ref={menu}
+        data-lenis-prevent
         aria-label="Menu"
         onClick={(event) => (event.target as HTMLElement).closest('a') && menu.current?.close()}
         className={cx('pointer-events-auto m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-ground text-text backdrop:bg-ground', !personal && 'contours')}

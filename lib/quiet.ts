@@ -13,3 +13,17 @@ export function whenQuiet(start: () => void) {
     else clearTimeout(timer)
   }
 }
+
+/** The intro needs every frame it can get, so everything that is not part of it waits for its end. */
+export function afterIntro() {
+  const html = document.documentElement
+  return new Promise<void>((resolve) => {
+    if (!html.dataset.intro) return resolve()
+    const watch = new MutationObserver(() => {
+      if (html.dataset.intro) return
+      watch.disconnect()
+      resolve()
+    })
+    watch.observe(html, { attributeFilter: ['data-intro'] })
+  })
+}
