@@ -46,6 +46,8 @@ export function SkillsView({ skills, names, groups, children }: Props) {
   const role = roles.find((r) => r.id === current) ?? null
   const skill = skills.find((s) => s.id === active)
   const map = view === 'map'
+  // Skills that were used in the same projects as the chosen one.
+  const near = (s: ShownSkill) => !skill || s.projects.some(({ slug }) => skill.projects.some((p) => p.slug === slug))
   const panel = useRef<HTMLDivElement>(null)
   const chosen = useRef<HTMLButtonElement>(null)
 
@@ -90,6 +92,7 @@ export function SkillsView({ skills, names, groups, children }: Props) {
       {map && (
         <div className="relative hidden aspect-[1600/770] w-full xl:block">
           {children}
+          {skill && <Light at={skill.at} />}
           {names.map((group) => (
             <h3
               key={group.id}
@@ -117,8 +120,9 @@ export function SkillsView({ skills, names, groups, children }: Props) {
                     if (event.detail === 0) panel.current?.querySelector('a')?.focus()
                   }}
                   className={cx(
-                    'whitespace-nowrap px-2 py-1 text-[clamp(0.8125rem,1vw,1.1875rem)] leading-tight transition-colors duration-150 [text-shadow:0_0_6px_#0e0e0f,0_1px_3px_#0e0e0f]',
+                    'whitespace-nowrap px-2 py-1 text-[clamp(0.8125rem,1vw,1.1875rem)] leading-tight transition-[color,opacity] duration-200 [text-shadow:0_0_6px_#0e0e0f,0_1px_3px_#0e0e0f]',
                     s.id === active ? 'font-semibold text-accent' : 'text-paper',
+                    !near(s) && 'opacity-60',
                   )}
                 >
                   {s.name}
@@ -140,6 +144,31 @@ export function SkillsView({ skills, names, groups, children }: Props) {
         </m.div>
       </Moving>
     </div>
+  )
+}
+
+/** The contour lines once more, in the colours of the trail. They are only seen through a round light, which travels from skill to skill. */
+function Light({ at: [x, y] }: { at: [number, number] }) {
+  const there = { transform: `translate(${x}px, ${y}px)` }
+  return (
+    <svg viewBox="0 0 1600 770" className="map-lit pointer-events-none absolute inset-0 size-full" aria-hidden>
+      <defs>
+        <radialGradient id="beam">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="0.4" stopColor="#fff" stopOpacity="0.8" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="warmth">
+          <stop offset="0" stopColor="#ff7a33" stopOpacity="0.22" />
+          <stop offset="1" stopColor="#ff7a33" stopOpacity="0" />
+        </radialGradient>
+        <mask id="lit" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="770">
+          <circle r="250" fill="url(#beam)" className="map-light" style={there} />
+        </mask>
+      </defs>
+      <ellipse rx="210" ry="150" fill="url(#warmth)" className="map-warmth" style={there} />
+      <use href="#map-lines" mask="url(#lit)" className="[--line:#c65f2a] [--strong-line:#ff9a5c]" />
+    </svg>
   )
 }
 

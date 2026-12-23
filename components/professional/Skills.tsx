@@ -25,9 +25,10 @@ export function Skills() {
           {mapNames.map(({ id, at }) => (
             <ellipse key={id} cx={at[0]} cy={at[1]} rx="250" ry="175" fill="url(#ground)" />
           ))}
-          <g fill="none">
+          {/* The light in SkillsView draws the same lines again, in its own colours. */}
+          <g id="map-lines" fill="none">
             {mapLines.map((line) => (
-              <path key={line.level} d={line.d} stroke={line.strong ? '#98979a' : '#4b4b4e'} strokeWidth={line.strong ? 1.35 : 1} />
+              <path key={line.level} d={line.d} stroke={line.strong ? 'var(--strong-line, #98979a)' : 'var(--line, #4b4b4e)'} strokeWidth={line.strong ? 1.35 : 1} />
             ))}
           </g>
         </svg>

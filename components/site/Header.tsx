@@ -8,6 +8,7 @@ import { cx } from '@/lib/cx'
 import { currentSection, useScroll } from '@/lib/scroll'
 import { ModeSwitch } from './ModeSwitch'
 import { modeOf, professionalNav, type NavLink } from './nav'
+import { SectionLink } from './SectionLink'
 
 /**
  * top:  at the start of a page, directly on the picture
@@ -39,7 +40,6 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
   })
 
   const hidden = look === 'slim'
-  const href = (link: NavLink) => (path === link.page ? `#${link.id}` : `${link.page}#${link.id}`)
 
   return (
     <header
@@ -95,9 +95,11 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
             {links.filter((link) => !link.menuOnly).map((link) => {
               const current = section === link.id
               return (
-                <a
+                <SectionLink
                   key={link.id}
-                  href={href(link)}
+                  page={link.page}
+                  id={link.id}
+                  here={path}
                   aria-current={current ? 'true' : undefined}
                   className={cx(
                     'relative py-2 after:absolute after:inset-x-0 after:bottom-0.5 after:h-0.5 after:bg-current after:transition-transform after:duration-200 after:ease-ui',
@@ -106,7 +108,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
                   )}
                 >
                   {link.label}
-                </a>
+                </SectionLink>
               )
             })}
             {!personal && (
@@ -136,7 +138,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
         data-lenis-prevent
         aria-label="Menu"
         onClick={(event) => (event.target as HTMLElement).closest('a') && menu.current?.close()}
-        className={cx('pointer-events-auto m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-ground text-text backdrop:bg-ground', !personal && 'contours')}
+        className={cx('menu m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-ground text-text backdrop:bg-transparent', !personal && 'contours')}
       >
         <div className="wrap flex min-h-full flex-col pb-8 pt-4">
           <div className="flex justify-end">
@@ -156,9 +158,9 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
             <ul className="mt-4 flex flex-col">
               {links.map((link) => (
                 <li key={link.id} className="border-b border-line">
-                  <a href={href(link)} className="heading flex min-h-14 items-center text-[1.625rem]">
+                  <SectionLink page={link.page} id={link.id} here={path} className="heading flex min-h-14 items-center text-[1.625rem]">
                     {link.label}
-                  </a>
+                  </SectionLink>
                 </li>
               ))}
             </ul>
