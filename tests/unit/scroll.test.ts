@@ -104,13 +104,29 @@ describe('the core sample', () => {
   const middles = [120, 260, 430, 560, 700]
   /** How far each one has to move up to close the gap above it. */
   const gaps = [0, 90, 120, 80, 95]
+  /** From the top of the picture to the foot of the last layer. */
+  const height = 790
   const screen = 800
-  const at = (scrolled: number) => pullApart({ middles, gaps, scrolled, screen })
+  const at = (scrolled: number, room = screen) => pullApart({ middles, gaps, height, scrolled, screen: room })
 
   test('arrives closed and ends fully open', () => {
     expect(at(0).map((l) => l.lift)).toEqual([0, 90, 210, 290, 385])
     expect(at(2000).map((l) => l.lift)).toEqual([0, 0, 0, 0, 0])
     expect(at(2000).every((l) => l.placed === 1)).toBe(true)
+  })
+
+  test.each([650, 800, 1300])('is fully open as soon as all of it is on a screen of %i pixels', (room) => {
+    expect(at(height, room)).toEqual(middles.map(() => ({ lift: 0, placed: 1 })))
+  })
+
+  test.each([650, 800, 1300])('lets go of a layer once it can be seen, not before, on a screen of %i pixels', (room) => {
+    let shut = 0
+    middles.forEach((middle, i) => {
+      shut += gaps[i]!
+      const gapAt = (scrolled: number) => at(scrolled, room)[i]!.lift - (i ? at(scrolled, room)[i - 1]!.lift : 0)
+      const starts = Array.from({ length: 400 }, (_, k) => k * 5).find((scrolled) => gapAt(scrolled) < gaps[i]! - 0.01)
+      if (i) expect(starts).toBeGreaterThan(middle - shut)
+    })
   })
 
   test('comes apart from the top down', () => {

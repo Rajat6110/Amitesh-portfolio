@@ -21,7 +21,8 @@ const total = (key: 'notebooks' | 'lines') => layers.reduce((sum, layer) => sum 
 
 export function Learnings() {
   return (
-    <section id="learnings" tabIndex={-1} aria-labelledby="learnings-title" className="relative overflow-clip bg-[#101011]">
+    // On a laptop, a link leads to where the whole core is in view.
+    <section id="learnings" tabIndex={-1} aria-labelledby="learnings-title" className="relative overflow-clip bg-[#101011] xl:-scroll-mt-39">
       <div className="wrap grid gap-x-[3%] gap-y-12 py-24 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.62fr)] xl:py-32">
         <div data-pinned className="xl:sticky xl:top-28 xl:self-start">
           <SectionTitle id="learnings-title">{learnings.title}</SectionTitle>
