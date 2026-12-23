@@ -1,5 +1,8 @@
 export type Point = [x: number, y: number]
 
+/** Places are worked out with fractions, so they can miss an edge by a hair. */
+const same = (a: number, b: number) => Math.abs(a - b) < 0.01
+
 /**
  * The outline of a rounded box in two halves, for a line that comes in at one place and goes out at another.
  * Both run clockwise: the first from the way in to the way out, the second from the way out back to the way in.
@@ -9,7 +12,7 @@ export function around(width: number, height: number, radius: number, from: Poin
   const corners = [width, width + height, 2 * width + height, edge]
 
   /** How far a point is from the top left corner, clockwise along the edge. */
-  const place = ([x, y]: Point) => (y === 0 ? x : x === width ? width + y : y === height ? 2 * width + height - x : edge - y)
+  const place = ([x, y]: Point) => (same(y, 0) ? x : same(x, width) ? width + y : same(y, height) ? 2 * width + height - x : edge - y)
   const at = (distance: number): Point => {
     const d = distance % edge
     if (d < width) return [d, 0]
