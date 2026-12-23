@@ -2,7 +2,7 @@
 
 import { useEffect, type DependencyList } from 'react'
 import { flushSync } from 'react-dom'
-import { whenQuiet } from '@/lib/quiet'
+import { afterIntro, whenQuiet } from '@/lib/quiet'
 
 /** A drawing that follows the scroll position. */
 export interface Scene {
@@ -23,8 +23,8 @@ export type Room = { md: boolean; lg: boolean; xl: boolean }
 /** `tall` is not a breakpoint, but pinned scenes need it, so the scenes are set up again when it changes. */
 const sizes = { md: '(width >= 48rem)', lg: '(width >= 64rem)', xl: '(width >= 80rem)', tall: '(height >= 37.5rem)' }
 
-/** How long a scene takes to catch up with the page, in seconds. It takes the steps out of a mouse wheel. */
-const catchUp = 0.4
+/** How long a scene takes to catch up with the page, in seconds. It takes the last steps out of the scrolling. */
+const catchUp = 0.25
 
 type Tools = Awaited<ReturnType<typeof load>>
 let loading: Promise<Tools> | undefined
@@ -32,7 +32,7 @@ const running = new Set<{ refresh: () => void; update: () => void }>()
 
 async function load() {
   await new Promise<void>(whenQuiet)
-  await introOver()
+  await afterIntro()
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')])
   gsap.registerPlugin(ScrollTrigger)
 
@@ -54,20 +54,6 @@ async function load() {
 
   document.documentElement.dataset.scenes = 'ready'
   return { gsap, ScrollTrigger }
-}
-
-/** The intro needs every frame it can get. */
-function introOver() {
-  const html = document.documentElement
-  return new Promise<void>((resolve) => {
-    if (!html.dataset.intro) return resolve()
-    const watch = new MutationObserver(() => {
-      if (html.dataset.intro) return
-      watch.disconnect()
-      resolve()
-    })
-    watch.observe(html, { attributeFilter: ['data-intro'] })
-  })
 }
 
 function play({ gsap, ScrollTrigger }: Tools, scenes: Scene[]) {

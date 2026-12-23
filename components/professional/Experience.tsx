@@ -9,6 +9,7 @@ import { cx } from '@/lib/cx'
 import { css, part } from '@/motion/easing'
 import { climb } from '@/motion/scroll/climb'
 import { dial } from '@/motion/scroll/dial'
+import { glideTo } from '@/motion/scroll/glide'
 import { useScenes } from '@/motion/scroll/scenes'
 import { thread } from '@/motion/scroll/thread'
 import { ahead, backHill, frontHill, ground, middleHill, walked } from './ridges'
@@ -101,7 +102,7 @@ function Scene() {
     if (!section) return setOpen(i)
     const start = section.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.6
     const length = section.offsetHeight - window.innerHeight * 0.4
-    window.scrollTo({ top: start + length * way.stop(i), behavior: 'smooth' })
+    glideTo(start + length * way.stop(i))
   }
 
   return (
