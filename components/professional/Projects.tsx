@@ -1,0 +1,127 @@
+'use client'
+
+import Link from 'next/link'
+import { useState } from 'react'
+import { ButtonLink } from '@/components/ui/Button'
+import { Diagram } from '@/components/ui/Diagram'
+import { SectionTitle } from '@/components/ui/SectionTitle'
+import { defaultFeatured, roles } from '@/content/roles'
+import type { Card } from '@/lib/cards'
+import { cx } from '@/lib/cx'
+import { featuredFor, filters, matches, orderProjects, type Filter } from '@/lib/order'
+import { useRole } from '@/lib/role'
+
+export function Projects({ projects }: { projects: Card[] }) {
+  const current = useRole()
+  const role = roles.find((r) => r.id === current) ?? null
+  const featured = featuredFor(projects, role, defaultFeatured)
+
+  return (
+    <section id="projects" tabIndex={-1} aria-labelledby="projects-title" className="contours">
+      <h2 id="projects-title" className="sr-only">
+        Projects
+      </h2>
+      {featured.map((project, i) => (
+        <Featured key={project.slug} project={project} place={i + 1} total={featured.length} />
+      ))}
+      <List projects={orderProjects(projects, role)} />
+    </section>
+  )
+}
+
+function Featured({ project, place, total }: { project: Card; place: number; total: number }) {
+  const { links } = project
+  const answers = [
+    { label: 'Problem', text: project.problem },
+    { label: 'Built', text: project.built },
+  ]
+  return (
+    <article aria-labelledby={`${project.slug}-title`} className="border-t border-line/60 first-of-type:border-t-0 lg:flex lg:min-h-[46rem] lg:items-center">
+      <div className="wrap grid items-center gap-x-[3.5%] gap-y-12 py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.38fr)] lg:py-24">
+        <div>
+          <p className="text-quiet">
+            Featured project, {place} of {total}
+          </p>
+          <h3 id={`${project.slug}-title`} className="heading type-section mt-5">
+            <Link href={`/projects/${project.slug}`} className="hover:text-accent">
+              {project.name}
+            </Link>
+          </h3>
+          {project.note && <p className="type-small mt-4 text-quiet">{project.note}</p>}
+          <dl className="mt-8 grid max-w-[33rem] gap-y-4 xs:grid-cols-[7.25rem_1fr] xs:gap-y-[1.05rem]">
+            {answers.map((row) => (
+              <div key={row.label} className="contents">
+                <dt className="text-quiet max-xs:-mb-3">{row.label}</dt>
+                <dd>{row.text}</dd>
+              </div>
+            ))}
+            <dt className="text-quiet max-xs:-mb-3">Result</dt>
+            <dd className="font-semibold text-accent-text">{project.result}</dd>
+          </dl>
+          <div className="mt-9 flex flex-wrap items-center gap-3">
+            <ButtonLink href={`/projects/${project.slug}`}>
+              Open case study<span className="sr-only">: {project.name}</span>
+            </ButtonLink>
+            {links.live && (
+              <ButtonLink href={links.live} look="outline">
+                Try it live<span className="sr-only">: {project.name}, opens in a new tab</span>
+              </ButtonLink>
+            )}
+            {!links.live && links.code && (
+              <ButtonLink href={links.code} look="outline">
+                See the code<span className="sr-only"> of {project.name}, opens in a new tab</span>
+              </ButtonLink>
+            )}
+          </div>
+        </div>
+        <Diagram data={project.diagram} />
+      </div>
+    </article>
+  )
+}
+
+function List({ projects }: { projects: Card[] }) {
+  const [filter, setFilter] = useState<Filter>('All projects')
+  const shown = projects.filter((project) => matches(project, filter))
+
+  return (
+    <div className="wrap pb-24 pt-12 lg:pb-36 lg:pt-16">
+      <SectionTitle id="all-projects" className="sr-only">
+        All projects
+      </SectionTitle>
+      <div role="group" aria-label="Show" className="-mx-2 flex flex-wrap gap-x-3 sm:gap-x-5">
+        {filters.map((name) => {
+          const on = name === filter
+          return (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={on}
+              onClick={() => setFilter(name)}
+              className={cx('min-h-11 px-2 transition-colors duration-200', on ? 'font-semibold text-accent-text' : 'text-text hover:text-accent-text')}
+            >
+              {name}
+            </button>
+          )
+        })}
+      </div>
+      <p role="status" className="sr-only">
+        {shown.length} projects
+      </p>
+      <ul className="mt-2 border-b border-line lg:min-h-[38rem]">
+        {shown.map((project) => (
+          <li key={project.slug} className="border-t border-line">
+            <Link
+              href={`/projects/${project.slug}`}
+              className="group grid gap-x-8 gap-y-1 bg-ground/70 py-4 transition-colors duration-200 ease-ui hover:bg-raised lg:min-h-[4.3rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.62fr)_9.5rem] lg:items-center lg:py-3"
+            >
+              <span className="heading type-sub !leading-tight transition-[translate,color] duration-200 ease-ui group-hover:text-accent lg:group-hover:translate-x-4">{project.name}</span>
+              <span className="text-[#d3d2d1]">{project.line}</span>
+              <span className="type-small text-quiet lg:text-right lg:text-[1.0625rem] lg:group-hover:-translate-x-4 lg:transition-transform lg:duration-200 lg:ease-ui">{project.category}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

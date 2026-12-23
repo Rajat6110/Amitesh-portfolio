@@ -1,0 +1,49 @@
+import { Scene } from '@/components/ui/Scene'
+import { articles } from '@/content/articles'
+import { books } from '@/content/books'
+import { hobbies } from '@/content/hobbies'
+import { treks } from '@/content/treks'
+import { visible } from '@/lib/samples'
+
+/** "3 climbed, 1 planned", without the parts that are zero. */
+const tally = (parts: [number, string][]) =>
+  parts
+    .filter(([n]) => n > 0)
+    .map(([n, what]) => `${n} ${what}`)
+    .join(', ')
+
+export function Home() {
+  const [shelf, desk, log, rest] = [visible(books), visible(articles), visible(treks), visible(hobbies)]
+  const read = shelf.filter((b) => b.shelf === 'read').length
+  const published = desk.filter((a) => a.status === 'Published').length
+  const climbed = log.filter((t) => !t.planned).length
+  const cards = [
+    { id: 'books', name: 'Books', note: tally([[read, 'read'], [shelf.length - read, 'waiting']]), show: shelf.length > 0 },
+    { id: 'writing', name: 'Writing', note: tally([[published, 'published'], [desk.length - published, 'on the way']]), show: desk.length > 0 },
+    { id: 'treks', name: 'Treks', note: tally([[climbed, 'climbed'], [log.length - climbed, 'planned']]), show: log.length > 0 },
+    { id: 'hobbies', name: rest.length > 0 ? 'Other hobbies' : 'Side projects', note: rest.length > 0 ? 'The rest of the week' : 'Small apps, built for fun', show: true },
+  ].filter((card) => card.show)
+
+  return (
+    <section aria-labelledby="hero-title" className="full-screen relative isolate flex flex-col overflow-hidden">
+      <Scene priority name="day" alt="The same mountain in warm daylight, under a clear apricot sky." className="absolute inset-0 -z-10" />
+      <div className="wrap flex grow flex-col pb-7 pt-24 sm:pb-11 nav:pt-[max(8rem,14.9svh)]">
+        <h1 id="hero-title" className="heading type-hero !leading-none">
+          <span className="block sm:whitespace-nowrap">Same mountain, </span>
+          <span className="block sm:whitespace-nowrap">day off.</span>
+        </h1>
+        <p className="type-lede mt-5 max-w-[34rem] sm:mt-7">The books, half-written articles and long walks uphill that happen when the laptop is closed.</p>
+        <ul className="mt-auto grid gap-3 pt-16 xs:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+          {cards.map((card) => (
+            <li key={card.id}>
+              <a href={`#${card.id}`} className="group flex h-full flex-col justify-center rounded-sm bg-cream px-5 py-4 transition-colors duration-200 ease-ui hover:bg-white lg:min-h-[6.45rem] lg:px-[1.4rem]">
+                <span className="heading type-sub !leading-snug underline-offset-[5px] group-hover:underline">{card.name}</span>
+                <span className="mt-1 text-quiet">{card.note}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
