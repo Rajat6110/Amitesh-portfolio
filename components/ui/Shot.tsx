@@ -2,7 +2,7 @@ import sizes from '@/content/shots.json'
 import type { Shot as Data } from '@/content/types'
 import { cx } from '@/lib/cx'
 
-/** A screenshot of the real product. scripts/encode.mjs makes the files and records their size. */
+/** A screenshot of the real product. `npm run screenshot -- picture.png` makes the files and records their size. */
 export function Shot({ shot, half = false, priority = false }: { shot: Data; half?: boolean; priority?: boolean }) {
   const size = (sizes as Record<string, { width: number; height: number }>)[shot.name]
   if (!size) throw new Error(`No picture called "${shot.name}" in /public/work`)

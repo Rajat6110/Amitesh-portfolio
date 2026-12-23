@@ -1,0 +1,22 @@
+# How long browsers may keep a file. Cloudflare and Netlify read this, other hosts ignore it.
+# Names under /_next/static change with their content, so those files can stay for good.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/scenes/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/rock/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/terrain/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/core/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/patterns/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/work/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

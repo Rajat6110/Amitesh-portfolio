@@ -70,6 +70,14 @@ describe('the rest of the content', () => {
     for (const { proof } of certifications) if (proof !== null) expect(proof).toMatch(/^https:\/\//)
   })
 
+  it('names only photos that are there', () => {
+    for (const photo of [profile.about.photo, ...treks.map((trek) => trek.photo)]) {
+      if (!photo) continue
+      expect(existsSync(`public${photo.src}`), photo.src).toBe(true)
+      expect(photo.alt.length, `alt of ${photo.src}`).toBeGreaterThan(10)
+    }
+  })
+
   it('never publishes a sample', () => {
     const lists: { sample?: true }[][] = [books, articles, treks, hobbies]
     for (const list of lists) {

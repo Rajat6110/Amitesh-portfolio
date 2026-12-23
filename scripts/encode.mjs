@@ -1,10 +1,11 @@
 // Makes the web versions of every picture: node scripts/encode.mjs [scenes|rock|work|core]
 // Dark skies band easily, so the scenes are saved as 10-bit AVIF with a WebP fallback.
 // A scene is skipped when its web version is newer than the still it comes from.
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import scene from '../three/terrain/scene.json' with { type: 'json' }
+import { addScreenshot } from './pictures.ts'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const fresh = (to, from) => existsSync(to) && statSync(to).mtimeMs > statSync(from).mtimeMs
@@ -53,22 +54,7 @@ async function rock() {
 }
 
 async function work() {
-  mkdirSync(`${root}public/work`, { recursive: true })
-  const sizes = {}
-  const jobs = []
-  for (const file of readdirSync(`${root}.cache/shots`)) {
-    const name = file.replace(/\.\w+$/, '')
-    const { width, height } = await sharp(`${root}.cache/shots/${file}`).metadata()
-    sizes[name] = { width, height }
-    const full = Math.min(width, 2000)
-    for (const w of new Set([Math.min(900, full), full])) {
-      const image = () => sharp(`${root}.cache/shots/${file}`).resize(w)
-      jobs.push(() => image().avif({ quality: 60, effort: 5, chromaSubsampling: '4:4:4' }).toFile(`${root}public/work/${name}-${w}.avif`))
-    }
-    jobs.push(() => sharp(`${root}.cache/shots/${file}`).resize(Math.min(1400, full)).webp({ quality: 82 }).toFile(`${root}public/work/${name}.webp`))
-  }
-  await run(jobs)
-  writeFileSync(`${root}content/shots.json`, JSON.stringify(sizes, null, 2) + '\n')
+  for (const file of readdirSync(`${root}.cache/shots`)) await addScreenshot(`${root}.cache/shots/${file}`, { pictures: `${root}public/work`, list: `${root}content/shots.json` })
 }
 
 /** The layers of the core sample keep their transparent background. */

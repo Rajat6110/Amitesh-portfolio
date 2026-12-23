@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=20.9"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "next dev",
@@ -13,6 +13,8 @@
     "preview": "node scripts/serve.mjs out 4173",
     "test": "vitest run",
     "test:browser": "playwright test",
+    "photo": "node scripts/pictures.ts photo",
+    "screenshot": "node scripts/pictures.ts screenshot",
     "share": "node scripts/share.mjs",
     "build:tests": "SITE_FOLDER=.cache/site-published NEXT_PUBLIC_SITE_URL=http://localhost:4174 next build && SITE_FOLDER=.cache/site-samples NEXT_PUBLIC_SHOW_SAMPLES=true next build"
   },

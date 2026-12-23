@@ -2,6 +2,7 @@ import type { Trek } from './types'
 
 /**
  * Sample treks from the approved design. Replace them and delete `sample: true`.
+ * `npm run photo -- summit.jpg` prepares a photo and says what to add for it.
  * `at` is the pin's place on the map in percent: across, then down. Between 25 and 75 it always rests clear of the photo.
  */
 export const treks: Trek[] = [
