@@ -1,8 +1,12 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
+import { Diagram } from '@/components/ui/Diagram'
+import { around, opposite } from '@/components/ui/outline'
+import { projects } from '@/content/projects'
 import { climb } from '@/motion/scroll/climb'
 import { pullApart } from '@/motion/scroll/core'
 import { course, sketch } from '@/motion/scroll/course'
-import { around, opposite } from '@/components/ui/outline'
 
 const steps = Array.from({ length: 401 }, (_, i) => i / 400)
 const rising = (values: number[]) => values.every((v, i) => i === 0 || v >= values[i - 1]! - 1e-9)
@@ -192,6 +196,25 @@ describe('the way around a box', () => {
       for (const [x, y] of [...one.corners, ...other.corners]) expect(x === 0 || x === w || y === 0 || y === h, `${x} ${y}`).toBe(true)
     })
   }
+
+  test.each<[string, [number, number], [number, number]]>([
+    ['right', [34, h], [w - 6e-14, 39]],
+    ['right', [34, h], [w + 6e-14, 39]],
+    ['left', [3e-14, 39], [90, 0]],
+    ['top', [40, 3e-14], [w, 39]],
+    ['bottom', [w, 39], [40, h - 3e-14]],
+  ])('a door on the %s that misses the edge by a hair is still on that edge', (_, from, to) => {
+    const [one, other] = around(w, h, r, from, to).map(follow) as [ReturnType<typeof follow>, ReturnType<typeof follow>]
+    expect(one.length + other.length).toBeCloseTo(round, 6)
+  })
+
+  test.each(projects)('$name: the light runs around each box and never across its words', ({ diagram }) => {
+    const html = renderToStaticMarkup(createElement(Diagram, { data: diagram, drawnFrom: 'md' }))
+    const edges = [...html.matchAll(/<path d="([^"]+)"[^>]*class="diagram-edge"/g)].map(([, d]) => follow(d!).corners)
+    expect(edges).toHaveLength(diagram.path.length * 2)
+    // Only the round corners, 6 wide, move across and down at the same time.
+    for (const corners of edges) corners.slice(1).forEach(([x, y], i) => expect(Math.min(Math.abs(x - corners[i]![0]), Math.abs(y - corners[i]![1]))).toBeLessThan(6.01))
+  })
 
   test('the opposite door', () => {
     expect(opposite(w, h, [0, 39])).toEqual([160, 39])
