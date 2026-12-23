@@ -1,22 +1,29 @@
 // Renders the still images of the mountain: node scripts/stills/render.mjs [name ...]
 // They stand in for the live scene until it loads, and wherever WebGL is missing.
 import { mkdirSync, writeFileSync } from 'node:fs'
+import scene from '../../three/terrain/scene.json' with { type: 'json' }
+import { restingState } from '../../three/terrain/states.ts'
 import { openStage } from './stage.mjs'
 
-const wide = { rect: { x: 0, y: 0, width: 1600, height: 1000 }, width: 3200, height: 2000 }
-const tablet = { rect: { x: 640, y: -60, width: 860, height: 1147 }, width: 1720, height: 2294 }
-const phone = { rect: { x: 925, y: -220, width: 560, height: 1212 }, width: 1290, height: 2792 }
-const above = { eye: [0.9, 1.75, 6.2], turn: 0.2, state: 'summit' }
+/** Width in pixels, and how many of them make one CSS pixel on a screen like this. */
+const sizes = { wide: [3200, 2], tablet: [1720, 2], phone: [1290, 3] }
+
+function shot(view, mode, cut) {
+  const { until, ...rect } = scene.cuts[view][cut]
+  const [width, density] = sizes[cut]
+  const height = Math.round((width / rect.width) * rect.height)
+  return { view, detail: cut === 'phone' ? 'phone' : 'large', cut, rect, width, height, density, state: restingState(view, mode, cut) }
+}
 
 export const shots = {
-  'night-wide': { ...wide, state: 'night' },
-  'night-tablet': { ...tablet, state: 'nightTablet' },
-  'night-phone': { ...phone, state: 'nightPhone' },
-  'day-wide': { ...wide, state: 'day' },
-  'day-tablet': { ...tablet, state: 'day' },
-  'day-phone': { ...phone, state: 'day' },
-  'summit-wide': { ...wide, ...above },
-  'summit-phone': { rect: { x: 690, y: -140, width: 640, height: 1140 }, width: 1290, height: 2298, ...above },
+  'night-wide': shot('home', 'professional', 'wide'),
+  'night-tablet': shot('home', 'professional', 'tablet'),
+  'night-phone': shot('home', 'professional', 'phone'),
+  'day-wide': shot('home', 'personal', 'wide'),
+  'day-tablet': shot('home', 'personal', 'tablet'),
+  'day-phone': shot('home', 'personal', 'phone'),
+  'summit-wide': shot('summit', 'professional', 'wide'),
+  'summit-phone': shot('summit', 'professional', 'phone'),
 }
 
 const out = new URL('../../.cache/stills/', import.meta.url)

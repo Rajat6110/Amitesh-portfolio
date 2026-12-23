@@ -1,9 +1,10 @@
-// Makes the web versions of every picture: node scripts/encode.mjs [scenes|work|core]
+// Makes the web versions of every picture: node scripts/encode.mjs [scenes|rock|work|core]
 // Dark skies band easily, so the scenes are saved as 10-bit AVIF with a WebP fallback.
 // A scene is skipped when its web version is newer than the still it comes from.
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import scene from '../three/terrain/scene.json' with { type: 'json' }
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const fresh = (to, from) => existsSync(to) && statSync(to).mtimeMs > statSync(from).mtimeMs
@@ -34,6 +35,20 @@ async function scenes() {
     const fallback = sizes[Math.min(1, sizes.length - 1)]
     add(`${fallback}.webp`, () => sharp(still).resize(fallback).webp({ quality: 88, smartSubsample: true }))
   }
+  await run(jobs)
+}
+
+/** The paintings that the live mountain wears. Browsers without AVIF show the stills instead. */
+async function rock() {
+  mkdirSync(`${root}public/rock`, { recursive: true })
+  const jobs = []
+  for (const [name, cuts] of [['night', scene.rock.home], ['day', scene.rock.home], ['summit', scene.rock.summit]])
+    for (const [cut, { widths }] of Object.entries(cuts))
+      for (const w of widths) {
+        const from = `${root}.cache/rock/${name}-${cut}.png`
+        const to = `${root}public/rock/${name}-${cut}-${w}.avif`
+        if (!fresh(to, from)) jobs.push(() => sharp(from).resize(w, null, { kernel: 'lanczos3' }).avif({ quality: 72, effort: 5, bitdepth: 10, chromaSubsampling: '4:4:4' }).toFile(to))
+      }
   await run(jobs)
 }
 
@@ -77,5 +92,5 @@ async function run(jobs) {
   }))
 }
 
-const all = { scenes, work, core }
+const all = { scenes, rock, work, core }
 for (const [name, make] of Object.entries(all)) if (!only || only === name) await make()

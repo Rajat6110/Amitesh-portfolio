@@ -15,7 +15,6 @@ export const night = {
   haze: c('#3a221b'),
   snowShade: c('#827d80'),
   snowLit: c('#d6bbad'),
-  wireFill: c('#0f0e0f'),
 }
 
 export const day = {
@@ -26,5 +25,4 @@ export const day = {
   haze: c('#dba377'),
   snowShade: c('#d3a698'),
   snowLit: c('#f6dccb'),
-  wireFill: c('#5e2f2d'),
 }

@@ -1,46 +1,45 @@
-// Runs inside headless Chromium. Renders one still of the real scene to a canvas.
-import { LinearSRGBColorSpace, NoToneMapping, PerspectiveCamera, Scene, WebGLRenderer } from 'three'
-import { eye, frameCamera, type DesignRect } from '../../three/terrain/frame.ts'
-import { createWorld, states, type TerrainData, type World, type WorldState } from '../../three/terrain/world.ts'
+// Runs inside headless Chromium. Takes a still of the live scene, exactly as the site draws it.
+import { LinearSRGBColorSpace, NoToneMapping, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three'
+import { frameCamera, poses, type DesignRect, type Pose, type View } from '../../three/terrain/frame.ts'
+import { buildModel, files, type Detail } from '../../three/terrain/model.ts'
+import { unpack } from '../../three/terrain/pack.ts'
+import scene from '../../three/terrain/scene.json' with { type: 'json' }
+import type { WorldState } from '../../three/terrain/states.ts'
+import { createWorld, type Painting, type World } from '../../three/terrain/world.ts'
 
-type Shot = { rect: DesignRect; width: number; height: number; state: keyof typeof states | WorldState; eye?: [number, number, number]; turn?: number }
+export type Shot = { view: View; detail: Detail; cut: string; rect: DesignRect; width: number; height: number; density: number; state: WorldState; pose?: Pose }
 
-let world: World | null = null
-
-async function load(): Promise<TerrainData> {
-  const get = async (name: string) => (await fetch(`/terrain/${name}`)).arrayBuffer()
-  const [meta, trail] = await Promise.all(['meta.json', 'trail.json'].map(async (n) => (await fetch(`/terrain/${n}`)).json()))
-  const [height, surface, glow] = await Promise.all(['height.f32', 'surface.rgba', 'glow.r8'].map(get))
-  return { nx: meta.nx, nd: meta.nd, height: new Float32Array(height), surface: new Uint8Array(surface), glow: new Uint8Array(glow), trail }
-}
-
-const scene = new Scene()
-const canvas = document.querySelector('canvas')!
-const renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' })
+const renderer = new WebGLRenderer({ canvas: document.querySelector('canvas')!, preserveDrawingBuffer: true })
 renderer.outputColorSpace = LinearSRGBColorSpace
 renderer.toneMapping = NoToneMapping
 renderer.setPixelRatio(1)
 const camera = new PerspectiveCamera()
-camera.position.set(0, eye, 0)
-camera.updateMatrixWorld()
+const worlds = new Map<Detail, Promise<World>>()
 
-async function render(shot: Shot, quality: 'draft' | 'final') {
-  if (!world) {
-    world = createWorld(await load(), quality === 'final' ? { columns: 1900, rows: 1300, points: 26000, wireStep: 0.05 } : { columns: 1100, rows: 760, points: 26000, wireStep: 0.05 })
-    scene.add(world.root)
-  }
-  renderer.setSize(shot.width, shot.height, false)
-  world.setView(shot.rect, shot.width, shot.height)
-  world.setState(typeof shot.state === 'string' ? states[shot.state] : shot.state)
-  const [x, y, d] = shot.eye ?? [0, eye, 0]
-  camera.position.set(x, y, -d)
-  camera.rotation.set(0, -(shot.turn ?? 0), 0)
+async function load(detail: Detail) {
+  const packed = (await fetch(files[detail])).body!.pipeThrough(new DecompressionStream('deflate'))
+  return createWorld(buildModel(unpack(new Uint8Array(await new Response(packed).arrayBuffer())), detail))
+}
+
+async function render(shot: Shot) {
+  if (!worlds.has(shot.detail)) worlds.set(shot.detail, load(shot.detail))
+  const world = await worlds.get(shot.detail)!
+  const name: Painting = shot.view === 'summit' ? 'summit' : shot.state.day ? 'day' : 'night'
+  const picture = await createImageBitmap(await (await fetch(`/rock/${name}-${shot.cut}.png`)).blob())
+  world.paint(name, new Texture(picture), scene.rock[shot.view][shot.cut as 'wide'])
+  const { rect, width, height, density } = shot
+  const pose = shot.pose ?? poses[shot.view]
+  renderer.setSize(width, height, false)
+  world.setScreen(rect, width, height, density)
+  world.setView(shot.view, name, pose)
+  world.setState(shot.state)
+  camera.position.set(pose.eye[0], pose.eye[1], -pose.eye[2])
+  camera.rotation.set(0, -pose.turn, 0)
   camera.updateMatrixWorld()
-  world.setEye(x, y, d)
-  frameCamera(camera, shot.rect)
-  renderer.render(scene, camera)
+  frameCamera(camera, rect)
+  const root = new Scene().add(world.root)
+  renderer.render(root, camera)
   renderer.getContext().finish()
-  return renderer.info.render.triangles
 }
 
 Object.assign(window, { renderStill: render })
