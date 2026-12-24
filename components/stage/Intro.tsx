@@ -13,7 +13,7 @@ const [first, ...last] = profile.name.split(' ')
 
 /**
  * What lies over the mountain during the intro. It is part of the page from the start and stays hidden unless the
- * script in the head has marked this as a first visit, so the data points and the way out are there in the first frame.
+ * script in the head has called for it, so the data points and the way out are there in the first frame.
  */
 export function Intro() {
   const home = usePathname() === '/'

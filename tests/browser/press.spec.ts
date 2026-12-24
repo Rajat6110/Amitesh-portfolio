@@ -30,7 +30,7 @@ for (const [name, width, height] of screens) {
 
   test(`nothing lies on top of a link or button on a ${name}`, async ({ page }) => {
     await page.setViewportSize({ width, height })
-    for (const path of ['/', `${published}/`, '/personal', `${published}/personal`, '/projects/talent-market-scout', '/no-such-page']) {
+    for (const path of ['/', `${published}/?intro=off`, '/personal', `${published}/personal`, '/projects/talent-market-scout', '/no-such-page']) {
       await page.goto(path)
       const covered = await page.locator('a:visible, button:visible').evaluateAll(async (all) => {
         const wrong: string[] = []

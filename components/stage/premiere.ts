@@ -76,8 +76,7 @@ export function perform(root: HTMLElement, done: () => void) {
 
   window.skipIntro = leave
   onCalm(leave, signal)
-  // Scrolling and tabbing belong to the visitor. The home screen is there for them at once.
-  window.addEventListener('scroll', () => window.scrollY > 4 && html.dataset.intro !== 'land' && leave(), { passive: true, signal })
+  // Tabbing into the page belongs to the visitor. The home screen is there for them at once, as it is when they scroll.
   document.addEventListener('focusin', (event) => !root.contains(event.target as Node) && leave(), { signal })
 
   const film = root.querySelector<HTMLVideoElement>('[data-film]')

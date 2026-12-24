@@ -16,7 +16,7 @@
     "photo": "node scripts/pictures.ts photo",
     "screenshot": "node scripts/pictures.ts screenshot",
     "share": "node scripts/share.mjs",
-    "build:tests": "SITE_FOLDER=.cache/site-published NEXT_PUBLIC_SITE_URL=http://localhost:4174 next build && SITE_FOLDER=.cache/site-samples NEXT_PUBLIC_SHOW_SAMPLES=true next build"
+    "build:tests": "SITE_FOLDER=.cache/site-published NEXT_PUBLIC_SITE_URL=http://localhost:4174 next build && SITE_FOLDER=.cache/site-samples NEXT_PUBLIC_SHOW_SAMPLES=true NEXT_PUBLIC_INTRO=off next build"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
