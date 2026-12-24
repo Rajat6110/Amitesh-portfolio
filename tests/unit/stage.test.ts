@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'vitest'
+import { firstFiles, needs } from '@/components/stage/early'
 import { createPace } from '@/components/stage/pace'
 import { density, paintingFor } from '@/components/stage/paintings'
 import { isProcessor } from '@/components/stage/support'
 import { beats } from '@/motion/intro'
 import { sceneAt, type Facts } from '@/motion/scene'
 import { poses, viewRect } from '@/three/terrain/frame'
+import { files } from '@/three/terrain/model'
 import { restingState } from '@/three/terrain/states'
 
 const rect = viewRect('home', 1440, 900)
@@ -68,7 +70,17 @@ describe('the painting for a screen', () => {
     expect(paintingFor('night', 1440, 900, 2)).toMatchObject({ src: '/rock/night-wide-3680.avif' })
     expect(paintingFor('day', 820, 1180, 2)).toMatchObject({ src: '/rock/day-tablet-2016.avif', cut: 'tablet' })
     expect(paintingFor('day', 390, 844, 2)).toMatchObject({ src: '/rock/day-phone-1365.avif', cut: 'phone' })
+    expect(paintingFor('night', 3840, 2160, 1)).toMatchObject({ src: '/rock/night-wide-4416.avif' })
     expect(paintingFor('summit', 820, 1180, 2)).toMatchObject({ src: '/rock/summit-phone-1480.avif', cut: 'phone' })
+  })
+})
+
+describe('what the page asks for before its scripts have loaded', () => {
+  test.each([
+    [390, 844, 3], [430, 932, 2], [820, 1180, 2], [1024, 768, 1], [1280, 720, 1], [1440, 900, 2], [1920, 1080, 1], [2560, 1440, 1.5], [3440, 1440, 1], [3840, 2160, 1],
+  ])('is what the scene will use at %i by %i, %f', (width, height, screen) => {
+    const { src, cut } = paintingFor('night', width, height, density(width, height, screen))
+    expect(firstFiles(needs, width, height, screen)).toEqual([files[cut === 'phone' ? 'phone' : 'large'], src])
   })
 })
 
@@ -80,8 +92,12 @@ describe('sharpness', () => {
     const large = density(2560, 1440, 2)
     expect(large).toBeLessThan(2)
     expect(large).toBeGreaterThanOrEqual(1)
-    expect(large * large * 2560 * 1440).toBeLessThan(7_000_000)
-    expect(density(3840, 2160, 1)).toBeLessThan(1)
+    expect(large * large * 2560 * 1440).toBeLessThan(8_300_000)
+    // A 4K screen gets every one of its pixels, however large its owner has set the text.
+    expect(density(3840, 2160, 1)).toBe(1)
+    expect(density(2560, 1440, 1.5)).toBe(1.5)
+    expect(density(1920, 1080, 2)).toBe(2)
+    expect(density(5120, 2880, 1)).toBeLessThan(1)
   })
 })
 

@@ -4,7 +4,7 @@ import { roles } from '@/content/roles'
 import { layoutProblems } from './text'
 
 const screens = [
-  [320, 640], [375, 812], [430, 932], [600, 960], [768, 1024], [900, 1200], [1024, 768], [1184, 740], [1280, 720], [1366, 768], [1440, 900], [1600, 1000], [1920, 1080], [2560, 1440],
+  [320, 640], [375, 812], [430, 932], [600, 960], [768, 1024], [900, 1200], [1024, 768], [1184, 740], [1280, 720], [1366, 768], [1440, 900], [1600, 1000], [1920, 1080], [2560, 1440], [3440, 1440], [3840, 2160],
 ] as const
 
 for (const [width, height] of screens) {
@@ -16,6 +16,23 @@ for (const [width, height] of screens) {
     }
   })
 }
+
+test('a 4K screen is filled like a laptop, not with small print in the middle', async ({ page }) => {
+  const measure = async (width: number, height: number) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    return page.evaluate(() => {
+      const line = document.querySelector('h1')!.getBoundingClientRect()
+      return { left: line.left / innerWidth, text: parseFloat(getComputedStyle(document.body).fontSize) }
+    })
+  }
+  expect((await measure(1920, 1080)).text).toBe(17)
+  const large = await measure(3840, 2160)
+  expect(large.left).toBeLessThan(0.12)
+  expect(large.text).toBeGreaterThan(28)
+  // A wide but low window has no room for larger type.
+  expect((await measure(3440, 1080)).text).toBe(17)
+})
 
 test('every case study fits on a phone, a tablet and a laptop', async ({ page }) => {
   for (const width of [375, 768, 1280]) {

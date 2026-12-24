@@ -8,6 +8,10 @@ import { roles } from '@/content/roles'
 import { opening } from '@/lib/site'
 import { firstDots } from '@/three/terrain/dots'
 
+/** Nobody else needs the choreography. */
+const choreography = () => import('./premiere')
+if (typeof document !== 'undefined' && document.documentElement.dataset.intro) void choreography().catch(() => {})
+
 const [first, ...last] = profile.name.split(' ')
 
 /**
@@ -24,8 +28,7 @@ export function Intro() {
     let stop: (() => void) | undefined
     const control = new AbortController()
     const { signal } = control
-    // Nobody else needs the choreography, so it only loads now.
-    import('./premiere')
+    choreography()
       .then(({ perform }) => {
         if (!signal.aborted) stop = perform(root.current!, () => setOver(true))
       })
@@ -45,7 +48,7 @@ export function Intro() {
         <div aria-hidden>
           <svg data-dots className="absolute inset-0 size-full">
             {firstDots().map(({ x, y, size, ember, wait }, i) => (
-              <circle key={i} cx={`${(x * 100).toFixed(2)}%`} cy={`${(y * 100).toFixed(2)}%`} r={(size * 0.42).toFixed(1)} fill={ember ? '#ff7a33' : '#ccc9c7'} style={{ animationDelay: `${(wait * 0.6).toFixed(2)}s` }} />
+              <circle key={i} cx={`${(x * 100).toFixed(2)}%`} cy={`${(y * 100).toFixed(2)}%`} r={(size * 0.42).toFixed(1)} fill={ember ? '#ff7a33' : '#ccc9c7'} style={{ animationDelay: `${(wait * 0.3).toFixed(2)}s` }} />
             ))}
           </svg>
           {roles.map((role) => (

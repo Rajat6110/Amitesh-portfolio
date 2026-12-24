@@ -1,5 +1,8 @@
+import { firstFiles, needs } from './early'
+
 /**
  * Runs in the head, before anything is painted, so the home screen never flashes up before the intro.
+ * It asks for everything the intro needs at once: scripts/ahead.mjs writes the names of the 3D files into the finished page.
  * It also makes Skip and Escape work while the rest of the scripts are still loading.
  *
  * The intro plays every time the home screen is opened or refreshed. A link to a section leads there instead, and
@@ -21,6 +24,14 @@ export const prelude = `(function () {
     if (location.hash) history.replaceState(history.state, '', location.pathname + location.search)
     history.scrollRestoration = 'manual'
     root.dataset.intro = 'dots'
+    window.early = {}
+    ;(${firstFiles})(${JSON.stringify(needs)}, innerWidth, innerHeight, devicePixelRatio).forEach(function (src) {
+      window.early[src] = fetch(src)
+      window.early[src].catch(function () {})
+    })
+    ;[/*ahead*/].forEach(function (src) {
+      document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'preload', as: 'script', href: src }))
+    })
     window.skipIntro = function () {
       delete root.dataset.intro
       history.scrollRestoration = 'auto'

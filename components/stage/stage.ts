@@ -13,7 +13,8 @@ export type Live = { wake(): void; copy(): HTMLCanvasElement | null; trail: Floa
 
 /** `from` skips the beginning. `onFrame` runs before each frame is drawn, `onEnd` with the last one. */
 type Listeners = { onFrame?: (t: number) => void; onEnd?: () => void }
-type Playing = Act & Listeners
+/** `until` holds the movement at one moment, for as long as something is missing. */
+type Playing = Act & Listeners & { until?: number }
 
 /** What the page knows. The live scene reads it once per frame, in look.ts. */
 export const now = {

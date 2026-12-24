@@ -71,6 +71,11 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scroll-padding-top: 5rem;
+    /* Everything is measured in rem, so beyond a usual desktop screen the whole page grows with it: type, buttons, columns
+       and drawings. A window that is wide but low keeps the usual size. */
+    @media (width > 1920px) and (height > 1080px) {
+      font-size: calc(100% + min((100vw - 1920px) * 0.00625, (100vh - 1080px) * 0.0111));
+    }
   }
   html:has(> body > div[data-mode='personal']) {
     background: #ffc27d;

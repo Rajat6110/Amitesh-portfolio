@@ -22,12 +22,12 @@
   "rock": {
     "painted": { "x": -120, "y": 400, "width": 1840, "height": 710 },
     "home": {
-      "wide": { "x": -120, "y": 400, "width": 1840, "height": 690, "widths": [2392, 3680] },
+      "wide": { "x": -120, "y": 400, "width": 1840, "height": 690, "widths": [2392, 3680, 4416] },
       "tablet": { "x": 590, "y": 400, "width": 960, "height": 710, "widths": [2016] },
       "phone": { "x": 880, "y": 400, "width": 650, "height": 640, "widths": [1365] }
     },
     "summit": {
-      "wide": { "x": -120, "y": 400, "width": 1840, "height": 690, "widths": [2392, 3680] },
+      "wide": { "x": -120, "y": 400, "width": 1840, "height": 690, "widths": [2392, 3680, 4416] },
       "phone": { "x": 640, "y": 400, "width": 740, "height": 660, "widths": [1480] }
     }
   }
