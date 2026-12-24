@@ -258,9 +258,13 @@ export const projects: Project[] = [
       path: ['signal', 'lead', 'team', 'epi', 'verify', 'human'],
       side: [['epi', 'sampling'], ['sampling', 'verify']],
     },
-    links: { code: 'https://github.com/Rajat6110/onehealth' },
+    links: {
+      live: 'https://onehealth-sentinel.onrender.com',
+      code: 'https://github.com/Rajat6110/onehealth',
+    },
+    liveNote: 'The demo asks you to sign in. It runs on a free server, so the first load can take about a minute.',
     stack: ['Python', 'LangGraph', 'FastAPI', 'PostGIS', 'OR-Tools', 'Next.js', 'MapLibre', 'Redis'],
-    skills: ['langgraph', 'agents', 'grounding', 'approval', 'xgboost', 'sklearn', 'anomaly', 'python', 'pandas', 'sql', 'maps', 'fastapi', 'docker', 'ci', 'tests', 'redis', 'react'],
+    skills: ['langgraph', 'agents', 'grounding', 'approval', 'xgboost', 'sklearn', 'anomaly', 'python', 'pandas', 'sql', 'maps', 'fastapi', 'docker', 'ci', 'tests', 'redis', 'react', 'demos'],
   },
   {
     slug: 'phishsafe-ai',
