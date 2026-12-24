@@ -751,6 +751,8 @@
 }
 .book-shadow {
   position: absolute;
+  /* It reaches under the books beside it, which want to be pressed themselves. */
+  pointer-events: none;
   inset: 10% -45% 3% -45%;
   border-radius: 40%;
   background: #2a1512;

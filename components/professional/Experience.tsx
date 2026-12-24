@@ -24,7 +24,8 @@ export function Experience() {
   return (
     <section id="experience" tabIndex={-1} aria-labelledby="experience-title" className="melt settle relative bg-[#141414] [--melt:#101011] [--settle:#0e0e0f] max-lg:contours max-lg:isolate lg:before:z-[1] lg:before:h-20 lg:after:hidden pin-lg:h-[280svh]">
       <div data-pinned className="relative pin-lg:sticky pin-lg:top-0 pin-lg:h-svh pin-lg:overflow-hidden">
-        <div className="wrap pt-24 lg:absolute lg:inset-x-0 lg:top-[8%] lg:z-10 lg:pt-0 pin-lg:top-[max(8%,5rem)]">
+        {/* Only the words themselves take the pointer, so the camps beside them can be pressed. */}
+        <div className="wrap pt-24 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-[8%] lg:z-10 lg:pt-0 lg:*:pointer-events-auto lg:*:w-fit pin-lg:top-[max(8%,5rem)]">
           <SectionTitle id="experience-title">{experience.title}</SectionTitle>
           <p className="mt-5 max-w-[27rem] text-[#c4c3c2] pin-lg:mt-3">
             {experience.sentence} <span className="max-lg:hidden pin-lg:hidden">{experience.hint}</span>
