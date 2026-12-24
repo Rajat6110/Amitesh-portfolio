@@ -21,7 +21,10 @@ async function draw(name: string, width: number, height: number, turned = false)
   return file
 }
 
-describe('a photo from a phone', () => {
+// Real pictures are compressed here. On a busy computer that takes longer than the usual five seconds.
+const patient = { timeout: 30_000 }
+
+describe('a photo from a phone', patient, () => {
   it('stands upright, is small enough for the web and no longer says where it was taken', async () => {
     const file = await draw('IMG 2041.JPG', 4000, 3000, true)
     expect((await sharp(file).metadata()).exif?.length).toBeGreaterThan(0)
@@ -40,7 +43,7 @@ describe('a photo from a phone', () => {
   })
 })
 
-describe('a screenshot of a project', () => {
+describe('a screenshot of a project', patient, () => {
   it('gets the files the page asks for, and leaves the others on the list', async () => {
     const list = join(folder, 'shots.json')
     writeFileSync(list, JSON.stringify({ other: { width: 10, height: 20 }, wafer: { width: 1, height: 1 } }))

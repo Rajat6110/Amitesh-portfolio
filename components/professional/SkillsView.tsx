@@ -3,6 +3,7 @@
 import * as m from 'motion/react-m'
 import Link from 'next/link'
 import { useRef, useState, type ReactNode } from 'react'
+import { Button } from '@/components/ui/Button'
 import { Moving } from '@/components/ui/Moving'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { roles } from '@/content/roles'
@@ -62,14 +63,12 @@ export function SkillsView({ skills, names, groups, children }: Props) {
         <p className="mt-5 hidden max-w-[min(25.5rem,25.5vw)] text-[#d3d2d1] xl:block">
           {map ? 'Higher ground means more projects. Point at a skill to light up the work that used it.' : 'Choose a skill to see the work that used it.'}
         </p>
-        <RoleSelect label="Show for" className="pointer-events-auto mt-3 xl:mt-4 xl:flex xl:w-fit" />
-        <button
-          type="button"
-          onClick={() => setView(map ? 'list' : 'map')}
-          className="pointer-events-auto hidden min-h-11 font-semibold underline decoration-accent decoration-[1.5px] underline-offset-[7px] hover:text-accent xl:block"
-        >
-          {map ? 'Switch to list view' : 'Switch to map view'}
-        </button>
+        <div className="mt-5 flex flex-wrap gap-2.5">
+          <RoleSelect label="Show for" className="pointer-events-auto" />
+          <Button sign={map ? 'list' : 'map'} look="glass" size="small" onClick={() => setView(map ? 'list' : 'map')} className="pointer-events-auto max-xl:hidden">
+            {map ? 'Switch to list view' : 'Switch to map view'}
+          </Button>
+        </div>
         {map && (
           <div
             ref={panel}
@@ -184,7 +183,7 @@ function ListGroup({ group, skills, active, choose }: { group: Group; skills: Sh
     <div className="grid gap-x-10 gap-y-3 border-t border-line py-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)]">
       <h3 className="subheading type-sub">{group.name}</h3>
       <div>
-        <ul className="-mx-2 flex flex-wrap gap-x-2">
+        <ul className="flex flex-wrap gap-2">
           {[...skills]
             .sort((a, b) => b.count - a.count)
             .map((s) => {
@@ -196,10 +195,10 @@ function ListGroup({ group, skills, active, choose }: { group: Group; skills: Sh
                     aria-expanded={on}
                     aria-controls={`${group.id}-projects`}
                     onClick={() => choose(on ? null : s.id)}
-                    className={cx('min-h-11 rounded-sm px-2 text-left transition-colors duration-200 hover:text-accent', on && 'font-semibold text-accent')}
+                    className={cx('chip flex min-h-11 items-center gap-2 pl-4 pr-3 text-left', on && 'border-accent! text-accent')}
                   >
-                    {s.name}
-                    <span aria-hidden className={cx('ml-1.5', on ? 'text-accent' : 'text-quiet')}>
+                    <span>{s.name}</span>
+                    <span aria-hidden className={cx('type-small tabular-nums', on ? 'text-accent' : 'text-quiet')}>
                       {s.count}
                     </span>
                     <span className="sr-only">, {count(s.count)}</span>
@@ -210,12 +209,12 @@ function ListGroup({ group, skills, active, choose }: { group: Group; skills: Sh
         </ul>
         <div id={`${group.id}-projects`} aria-live="polite">
           {open && (
-            <div className="mb-3 mt-2 border-l-2 border-accent pl-4">
+            <div className="mb-3 mt-4 border-l-2 border-accent pl-4">
               <ProjectLinks projects={open.projects} />
             </div>
           )}
         </div>
-        <p className="type-small mt-1 text-quiet">Also used at work or in study: {group.also.join(', ')}</p>
+        <p className="type-small mt-3.5 text-quiet">Also used at work or in study: {group.also.join(', ')}</p>
       </div>
     </div>
   )

@@ -41,21 +41,21 @@ export default async function CaseStudy(props: Props) {
       <main id="content" tabIndex={-1}>
         <header className="contours border-b border-line/60">
           <div className="wrap pb-14 pt-28 lg:pb-20 lg:pt-36">
-            <Link href="/#projects" className="inline-flex min-h-11 items-center text-quiet underline decoration-edge underline-offset-4 hover:text-text">
+            <ButtonLink href="/#projects" look="glass" size="small">
               All projects
-            </Link>
-            <h1 className="heading type-section mt-3 max-w-[18ch]">{project.name}</h1>
+            </ButtonLink>
+            <h1 className="heading type-section mt-7 max-w-[18ch]">{project.name}</h1>
             <p className="type-lede mt-5 max-w-[40rem] text-[#dddcdb]">{project.line}.</p>
             {(links.live || links.code || links.video) && (
               <div className="mt-8 flex flex-wrap gap-3">
                 {links.live && <ButtonLink href={links.live}>Try it live</ButtonLink>}
                 {links.code && (
-                  <ButtonLink href={links.code} look={links.live ? 'outline' : 'solid'}>
+                  <ButtonLink href={links.code} look={links.live ? 'glass' : 'solid'}>
                     See the code
                   </ButtonLink>
                 )}
                 {links.video && (
-                  <ButtonLink href={links.video} look="outline">
+                  <ButtonLink href={links.video} look="glass">
                     Watch the demo
                   </ButtonLink>
                 )}

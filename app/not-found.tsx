@@ -15,7 +15,7 @@ export default function NotFound() {
           <p className="type-lede mt-6 max-w-[32rem] text-[#dddcdb]">There is no page at this address. The link may be old, or a letter may be missing.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/">Back to the start</ButtonLink>
-            <ButtonLink href="/#projects" look="outline">
+            <ButtonLink href="/#projects" look="glass">
               See the projects
             </ButtonLink>
           </div>

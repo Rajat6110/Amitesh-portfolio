@@ -6,6 +6,7 @@ import { Intro } from '@/components/stage/Intro'
 import { prelude } from '@/components/stage/prelude'
 import { Stage } from '@/components/stage/Stage'
 import { Wipe } from '@/components/stage/Wipe'
+import { Headlamp } from '@/components/ui/Headlamp'
 import type { NavLink } from '@/components/site/nav'
 import { articles } from '@/content/articles'
 import { books } from '@/content/books'
@@ -47,6 +48,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         {children}
         <Wipe />
         <Glide />
+        <Headlamp />
       </body>
     </html>
   )

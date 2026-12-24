@@ -2,12 +2,11 @@
 
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { Button } from '@/components/ui/Button'
 import { profile } from '@/content/profile'
 import { roles } from '@/content/roles'
-import { cx } from '@/lib/cx'
 import { opening } from '@/lib/site'
 import { firstDots } from '@/three/terrain/dots'
-import { buttonLook } from '@/components/ui/Button'
 
 const [first, ...last] = profile.name.split(' ')
 
@@ -63,9 +62,9 @@ export function Intro() {
           </p>
         </div>
       )}
-      <button type="button" data-skip className={cx(buttonLook.outlineSmall, 'absolute right-[max(1.25rem,4vw)] top-4 nav:top-[clamp(1.25rem,3.4svh,2.125rem)]')}>
+      <Button sign="skip" look="glass" size="small" data-skip className="absolute! right-[max(1.25rem,4vw)] top-4 nav:top-[clamp(1.25rem,3.4svh,2.125rem)]">
         Skip intro
-      </button>
+      </Button>
     </div>
   )
 }

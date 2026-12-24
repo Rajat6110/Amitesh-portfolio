@@ -1,5 +1,6 @@
-// Draws the two maps that are plain files: node scripts/patterns.mjs
+// Draws the maps that are plain files: node scripts/patterns.mjs
 //   contours.svg   the pattern behind the dark sections, a square tile without a seam
+//   relief.svg     the fine lines that appear on a button in the light of the pointer, a tile as well
 //   trek-map.svg   the map under the trek log
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -27,6 +28,17 @@ const save = (name, width, height, body) => {
   const lines = contourPaths(hills, { width: size, height: size, cell: 12, levels, margin: 36 })
   const pick = (strong) => whole(lines.filter((_, i) => (i % 5 === 0) === strong).map((l) => l.d).join(''))
   save('contours.svg', size, size, `<path d="${pick(false)}" stroke="#1b1b1d"/><path d="${pick(true)}" stroke="#2c2c2f" stroke-width="1.25"/>`)
+}
+{
+  const size = 280
+  const { noise } = makeNoise(12)
+  const hills = (x, y) => {
+    const [u, v] = [x / size + 1, y / size + 1]
+    return noise(u * 3, v * 3, 3) + 0.3 * noise(u * 6 + 3.3, v * 6 + 1.7, 6)
+  }
+  const levels = Array.from({ length: 25 }, (_, i) => (i - 12) * 0.09)
+  const lines = contourPaths(hills, { width: size, height: size, cell: 5, levels, margin: 15 })
+  save('relief.svg', size, size, `<path d="${whole(lines.map((l) => l.d).join(''))}" stroke="#000"/>`)
 }
 
 {

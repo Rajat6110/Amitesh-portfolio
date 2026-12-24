@@ -162,7 +162,7 @@ export function perform(root: HTMLElement, done: () => void) {
   function land() {
     const wordmark = document.querySelector<HTMLElement>('[data-wordmark]')!
     const trips = all('[data-role]').map((button, i): Trip => {
-      const [label, own, box] = [words(labels[i]!), words(button), button.getBoundingClientRect()]
+      const [label, own, box] = [words(labels[i]!), words(button.firstElementChild!), button.getBoundingClientRect()]
       return { button, way: [label.left - own.left, label.top - own.top], larger: label.width / own.width, inset: [own.left - box.left, own.top - box.top] }
     })
     const own = words(wordmark.firstChild!)

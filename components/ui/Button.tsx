@@ -1,22 +1,45 @@
 import Link from 'next/link'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { cx } from '@/lib/cx'
+import { signFor, type Sign } from '@/lib/signs'
+import { SignMark } from './SignMark'
 
-export const buttonLook = {
-  base: 'inline-flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-sm px-4 text-base font-semibold leading-tight tracking-[-0.005em] transition-colors duration-200 ease-ui sm:min-h-14 sm:px-[1.6rem] sm:text-[1.0625rem]',
-  solid: 'bg-accent text-on-accent forced-colors:border-[1.5px] hover:bg-[color-mix(in_oklab,var(--accent),white_18%)]',
-  outline: 'border-[1.5px] border-edge bg-ground/35 text-text hover:border-text hover:bg-ground/60',
-  /** On its own, without the base. */
-  outlineSmall:
-    'inline-flex min-h-11 items-center justify-center rounded-sm border-[1.5px] border-edge bg-ground/35 px-[1.1rem] text-base font-semibold leading-tight tracking-[-0.005em] text-text transition-colors duration-200 ease-ui hover:border-text hover:bg-ground/60',
+interface Look {
+  /** One solid button on a screen leads the way. Everything else is glass. */
+  look?: 'solid' | 'glass'
+  size?: 'small' | 'tiny'
 }
 
-type Props = Omit<ComponentProps<'a'>, 'href'> & { href: string; look?: 'solid' | 'outline' }
+const looks = ({ look = 'solid', size }: Look, more?: string) => cx('button', `button-${look}`, size && `button-${size}`, more)
 
-/** A link that looks like a button. Pages inside the site use the router. */
-export function ButtonLink({ href, look = 'solid', className, ...rest }: Props) {
-  const classes = cx(buttonLook.base, buttonLook[look], className)
-  if (href.startsWith('/') && !rest.download && !rest.target) return <Link href={href} className={classes} {...rest} />
-  const outside = href.startsWith('http')
-  return <a href={href} className={classes} {...(outside && { target: '_blank', rel: 'noreferrer' })} {...rest} />
+const Face = ({ sign, children }: { sign: Sign; children: ReactNode }) => (
+  <>
+    <span>{children}</span>
+    <SignMark sign={sign} />
+  </>
+)
+
+/** A link that looks like a button. Its address picks the sign, and pages inside the site use the router. */
+export function ButtonLink({ href, look, size, className, children, ...rest }: Omit<ComponentProps<'a'>, 'href'> & Look & { href: string }) {
+  const all = { href, className: looks({ look, size }, className), children: <Face sign={signFor(href, Boolean(rest.download))}>{children}</Face>, ...rest }
+  if (href.startsWith('/') && !rest.download && !rest.target) return <Link {...all} />
+  return <a {...(href.startsWith('http') && { target: '_blank', rel: 'noreferrer' })} {...all} />
+}
+
+/** A button that does something on this page. */
+export function Button({ sign, look, size, className, children, ...rest }: ComponentProps<'button'> & Look & { sign: Sign }) {
+  return (
+    <button type="button" className={looks({ look, size }, className)} {...rest}>
+      <Face sign={sign}>{children}</Face>
+    </button>
+  )
+}
+
+/** Only the look, for a place inside a larger link. */
+export function ButtonFace({ sign, look, size, className, children }: Look & { sign: Sign; className?: string; children: ReactNode }) {
+  return (
+    <span className={looks({ look, size }, className)}>
+      <Face sign={sign}>{children}</Face>
+    </span>
+  )
 }

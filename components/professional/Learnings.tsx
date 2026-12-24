@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { ButtonFace } from '@/components/ui/Button'
 import { Count } from '@/components/ui/Count'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { layers, learnings } from '@/content/learnings'
@@ -56,7 +57,7 @@ export function Learnings() {
           </div>
 
           {/* From a tablet on, everything is placed inside the list. The rows have no box of their own, or the last one would lie on top of the others. */}
-          <ol className="relative">
+          <ol className="@container relative">
             {rows.map((row, i) => (
               <li key={row.id} data-row={row.id} className="border-t border-line md:border-0">
                 {/* The line that ties the row to its layer. */}
@@ -65,11 +66,17 @@ export function Learnings() {
                 </svg>
                 <span aria-hidden className="core-dot core-tied absolute -left-1 -mt-1 hidden size-2 rounded-full md:block" style={{ top: `${row.middle}%` }} />
                 <a href={row.repo} target="_blank" rel="noreferrer" className="group block py-4 md:absolute md:inset-x-0 md:top-(--at) md:-mt-[1.05rem] md:ml-[3.375rem] md:py-0" style={{ '--at': `${rowAt(i)}%` } as CSSProperties}>
-                  <span className="subheading type-sub block !leading-[1.4] transition-colors duration-200 group-hover:text-accent">{row.name}</span>
-                  <span className="core-topics mt-0.5 block text-[#d3d2d1]">{row.topics}</span>
-                  <span className="type-small mt-1 block text-quiet">
-                    {row.notebooks} notebooks, {row.lines.toLocaleString('en-US')} lines.{' '}
-                    <span className="text-accent-text underline-offset-4 group-hover:underline">Read the code</span>
+                  <span className="subheading type-sub block !leading-[1.4] md:low:!leading-[1.2] transition-colors duration-200 group-hover:text-accent">{row.name}</span>
+                  <span className="core-topics mt-0.5 block text-[#d3d2d1] md:low:mt-0">{row.topics}</span>
+                  <span className="type-small mt-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-quiet md:low:mt-0">
+                    <span>
+                      {/* Where the column is narrow, the button needs the room. */}
+                      <span className="md:@max-[24rem]:sr-only">{row.notebooks} notebooks, </span>
+                      {row.lines.toLocaleString('en-US')} lines
+                    </span>
+                    <ButtonFace sign="github" look="glass" size="tiny">
+                      Read the code
+                    </ButtonFace>
                     <span className="sr-only">, opens GitHub in a new tab</span>
                   </span>
                 </a>

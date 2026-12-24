@@ -5,6 +5,7 @@ import * as m from 'motion/react-m'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ButtonLink } from '@/components/ui/Button'
+import { Chip } from '@/components/ui/Chip'
 import { Diagram } from '@/components/ui/Diagram'
 import { arriving, Moving } from '@/components/ui/Moving'
 import { SectionTitle } from '@/components/ui/SectionTitle'
@@ -69,12 +70,12 @@ function Featured({ project, place, total }: { project: Card; place: number; tot
                 Open case study<span className="sr-only">: {project.name}</span>
               </ButtonLink>
               {links.live && (
-                <ButtonLink href={links.live} look="outline">
+                <ButtonLink href={links.live} look="glass">
                   Try it live<span className="sr-only">: {project.name}, opens in a new tab</span>
                 </ButtonLink>
               )}
               {!links.live && links.code && (
-                <ButtonLink href={links.code} look="outline">
+                <ButtonLink href={links.code} look="glass">
                   See the code<span className="sr-only"> of {project.name}, opens in a new tab</span>
                 </ButtonLink>
               )}
@@ -117,31 +118,22 @@ function List({ projects, role }: { projects: Card[]; role: string | null }) {
       <SectionTitle id="all-projects" className="sr-only">
         All projects
       </SectionTitle>
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1">
-        <div role="group" aria-label="Show" className="-mx-2 flex flex-wrap gap-x-3 sm:gap-x-5">
-          {filters.map((name) => {
-            const on = name === filter
-            return (
-              <button
-                key={name}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setFilter(name)}
-                className={cx('min-h-11 px-2 transition-colors duration-200', on ? 'font-semibold text-accent-text' : 'text-text hover:text-accent-text')}
-              >
-                {name}
-              </button>
-            )
-          })}
-        </div>
-        <RoleSelect label="Sort for" />
-      </div>
-      <p role="status" className="sr-only">
-        {shown.length} projects
-      </p>
       <Moving>
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+          <div role="group" aria-label="Show" className="chips flex flex-wrap gap-2">
+            {filters.map((name) => (
+              <Chip key={name} group="filter" on={name === filter} chosen={filter} onClick={() => setFilter(name)} className="min-h-11 px-4 text-base font-semibold max-xs:px-3.5 max-xs:text-[0.9375rem]">
+                {name}
+              </Chip>
+            ))}
+          </div>
+          <RoleSelect label="Sort for" />
+        </div>
+        <p role="status" className="sr-only">
+          {shown.length} projects
+        </p>
         {/* A role also changes the height of the projects above. The list arrives at once, and the rows walk inside it. */}
-        <m.ul layout="position" layoutRoot layoutDependency={order.join()} transition={{ duration: 0 }} className="relative mt-2 border-b border-line [overflow-anchor:none] lg:min-h-[38rem]">
+        <m.ul layout="position" layoutRoot layoutDependency={order.join()} transition={{ duration: 0 }} className="relative mt-6 border-b border-line [overflow-anchor:none] lg:min-h-[38rem]">
           <AnimatePresence initial={false} mode="popLayout">
             {shown.map((project, i) => (
               <m.li

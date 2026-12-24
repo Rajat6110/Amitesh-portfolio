@@ -1,3 +1,4 @@
+import { ButtonLink } from '@/components/ui/Button'
 import { Leaning } from '@/components/ui/Leaning'
 import { certifications } from '@/content/certifications'
 
@@ -14,9 +15,11 @@ export function Certifications() {
                 {certificate.issuer}, {certificate.date}
               </p>
               {certificate.proof && (
-                <a href={certificate.proof} target="_blank" rel="noreferrer" className="mt-auto flex min-h-11 items-end self-start text-base font-semibold text-accent-text hover:underline hover:underline-offset-4">
-                  Verify<span className="sr-only"> {certificate.name}, opens in a new tab</span>
-                </a>
+                <span className="mt-auto pt-4">
+                  <ButtonLink href={certificate.proof} look="glass" size="small">
+                    Verify<span className="sr-only"> {certificate.name}, opens in a new tab</span>
+                  </ButtonLink>
+                </span>
               )}
             </div>
           </li>

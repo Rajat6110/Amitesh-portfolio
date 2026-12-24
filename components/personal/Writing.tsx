@@ -1,3 +1,4 @@
+import { ButtonLink } from '@/components/ui/Button'
 import type { Article } from '@/content/types'
 
 const label: Record<Article['status'], string> = {
@@ -20,9 +21,9 @@ export function Writing({ articles }: { articles: Article[] }) {
               <h3 className="subheading type-sub mt-4">{article.title}</h3>
               <div className="mt-auto pt-5">
                 {article.href ? (
-                  <a href={article.href} target="_blank" rel="noreferrer" className="font-semibold text-accent-text underline-offset-4 hover:underline">
+                  <ButtonLink href={article.href} look="glass" size="small">
                     Read the article<span className="sr-only">: {article.title}, opens in a new tab</span>
-                  </a>
+                  </ButtonLink>
                 ) : (
                   <p className="text-quiet">{article.about}</p>
                 )}

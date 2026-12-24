@@ -4,13 +4,14 @@ import { Fragment } from 'react'
 import Link from 'next/link'
 import { stage } from '@/components/stage/stage'
 import { ButtonLink } from '@/components/ui/Button'
+import { Chip } from '@/components/ui/Chip'
 import { Lit } from '@/components/ui/Lit'
+import { Moving } from '@/components/ui/Moving'
 import { MountainView } from '@/components/ui/Scene'
 import { profile } from '@/content/profile'
 import { roles } from '@/content/roles'
 import type { RoleId } from '@/content/types'
 import type { Card } from '@/lib/cards'
-import { cx } from '@/lib/cx'
 import { chooseRole, useRole } from '@/lib/role'
 
 export function Hero({ projects }: { projects: Pick<Card, 'slug' | 'name'>[] }) {
@@ -46,8 +47,12 @@ export function Hero({ projects }: { projects: Pick<Card, 'slug' | 'name'>[] }) 
           </Lit>
           <div data-arrive="3" className="mt-6 flex flex-wrap gap-2.5 sm:mt-[2.1rem] sm:gap-3.5">
             <ButtonLink href="#projects">View projects</ButtonLink>
-            <ButtonLink href={profile.resume} look="outline" download>
-              Download resume
+            <ButtonLink href={profile.resume} look="glass" download>
+              {/* On a phone the sign says the rest, so both buttons fit on one line. */}
+              <span aria-hidden className="min-[30rem]:hidden">
+                Resume
+              </span>
+              <span className="max-[30rem]:sr-only">Download resume</span>
             </ButtonLink>
           </div>
 
@@ -72,26 +77,23 @@ export function Hero({ projects }: { projects: Pick<Card, 'slug' | 'name'>[] }) 
               )}
             </Lit>
             {/* Below lg the limit makes the last two wrap together, so none is left alone in a row. */}
-            <div className="flex max-w-[52rem] flex-wrap gap-2 lg:max-w-none">
-              {roles.map((r) => {
-                const on = r.id === current
-                return (
-                  <button
+            <Moving>
+              <div className="chips flex max-w-[52rem] flex-wrap gap-2 lg:max-w-none">
+                {roles.map((r) => (
+                  <Chip
                     key={r.id}
-                    type="button"
+                    group="role"
+                    on={r.id === current}
+                    chosen={current}
                     data-role={r.id}
-                    aria-pressed={on}
-                    onClick={() => choose(on ? null : r.id)}
-                    className={cx(
-                      'type-role min-h-11 rounded-sm border-[1.5px] px-3 transition-colors duration-200 ease-ui sm:min-h-[3.125rem] sm:px-[1.15rem] lg:max-xl:px-3.5',
-                      on ? 'border-paper bg-paper text-[#161617]' : 'border-[#66666b] bg-[#0e0e0fb8] text-text hover:border-paper hover:bg-[#1d1d1f]',
-                    )}
+                    onClick={() => choose(r.id === current ? null : r.id)}
+                    className="type-role min-h-11 px-3 sm:min-h-[3.125rem] sm:px-[1.15rem] lg:max-xl:px-3.5"
                   >
                     {r.title}
-                  </button>
-                )
-              })}
-            </div>
+                  </Chip>
+                ))}
+              </div>
+            </Moving>
           </fieldset>
         </div>
       </div>

@@ -428,6 +428,12 @@
     @slot;
   }
 }
+/* A window that leaves little height. */
+@custom-variant low {
+  @media (height < 47rem) {
+    @slot;
+  }
+}
 @custom-variant pin-xl {
   @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (width >= 80rem) and (height >= 37.5rem) {
     @slot;
@@ -574,6 +580,367 @@
     }
     .core-dot {
       background: var(--accent);
+    }
+  }
+}
+
+/* ---------- buttons ---------- */
+
+/* What can be pressed is round, everything else on the page has corners. The round sign at the end says what a press does.
+   Contour lines are printed on every one of these surfaces. They only show in the light of the pointer, which
+   components/ui/Headlamp.tsx carries along: --lx and --ly are its place, --on is how bright it is. */
+@property --on {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@layer components {
+  .button,
+  .chip,
+  .lamp {
+    --on: 0;
+    --reach: 6rem;
+    position: relative;
+    transition:
+      --on 0.35s var(--ease-ui),
+      color 0.2s var(--ease-ui),
+      background-color 0.2s var(--ease-ui),
+      border-color 0.2s var(--ease-ui),
+      box-shadow 0.35s var(--ease-ui),
+      scale 0.2s var(--ease-ui);
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--rim-width, 0px));
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: var(--on);
+    }
+    &::before {
+      background: radial-gradient(var(--reach) circle at var(--lx, 50%) var(--ly, 50%), var(--light), transparent);
+    }
+    &::after {
+      background: var(--lines);
+      mask:
+        url('/patterns/relief.svg') var(--sheet-x, 0) 0 / 280px,
+        radial-gradient(calc(var(--reach) * 0.85) circle at var(--lx, 50%) var(--ly, 50%), #000 15%, transparent);
+      mask-composite: intersect;
+    }
+    /* The lines fade away around the words. */
+    > span:first-child {
+      --near: color-mix(in srgb, var(--halo, transparent) calc(var(--on) * 100%), transparent);
+      text-shadow:
+        0 0 0.25rem var(--near),
+        0 0 0.25rem var(--near),
+        0 0 0.5rem var(--near);
+    }
+    &:is(:active, :focus-visible),
+    a:is(:active, :focus-visible) &:is(.button) {
+      --on: 1;
+    }
+    @media (hover: hover) {
+      &:hover,
+      a:hover &:is(.button) {
+        --on: 1;
+      }
+    }
+  }
+
+  .button {
+    --tall: 3.25rem;
+    --sign: 2rem;
+    --rim-width: 1.5px;
+    --edge-room: calc((var(--tall) - var(--sign)) / 2 - var(--rim-width));
+    --side: 1.35rem;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    min-height: var(--tall);
+    padding: 0 var(--edge-room) 0 var(--side);
+    border: var(--rim-width) solid transparent;
+    border-radius: 99rem;
+    font-size: 1rem;
+    font-weight: 620;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    text-align: left;
+    touch-action: manipulation;
+    &::before,
+    &::after {
+      z-index: -1;
+    }
+    @media (width < 26rem) {
+      --sign: 1.75rem;
+      --side: 1.1rem;
+      gap: 0.7rem;
+    }
+    @media (width >= 40rem) {
+      --tall: 3.5rem;
+      --sign: 2.25rem;
+      --side: 1.6rem;
+      gap: 1rem;
+      font-size: 1.0625rem;
+    }
+    &:has(> [data-sign='back']) {
+      flex-direction: row-reverse;
+      padding: 0 var(--side) 0 var(--edge-room);
+    }
+  }
+  .button-small {
+    --tall: 2.75rem;
+    --sign: 1.75rem;
+    --side: 1.15rem;
+    --reach: 5rem;
+    gap: 0.7rem;
+    font-size: 1rem;
+  }
+  .button-tiny {
+    --tall: 1.9375rem;
+    --sign: 1.3125rem;
+    --rim-width: 1px;
+    --side: 0.75rem;
+    --reach: 4rem;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    letter-spacing: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.button, .chip):active {
+      scale: 0.965;
+    }
+  }
+
+  /* Ember: lit from above, with a warm glow under it. */
+  .button-solid {
+    --light: #ffffff42;
+    --lines: #fff6ecd9;
+    --halo: #ff8a47;
+    color: #1d0d05;
+    background: linear-gradient(180deg, #ff9355, #ff7a33 52%, #f7701f) border-box;
+    box-shadow:
+      inset 0 1px 0 #ffd9bd99,
+      0 0.9rem 2rem -1.1rem #ff7a3399;
+    .sign {
+      background: #1d0d05;
+      color: #ffb184;
+    }
+    &:is(:hover, :focus-visible) {
+      box-shadow:
+        inset 0 1px 0 #ffd9bdcc,
+        0 0.9rem 2.4rem -0.7rem #ff7a33b3;
+    }
+  }
+  /* Glass: the page shows through, and the light in it is warm. */
+  .button-glass {
+    --light: #ff7a3352;
+    --lines: #ffb98fb3;
+    --halo: #37211a;
+    color: var(--text);
+    border-color: color-mix(in srgb, var(--text) 42%, transparent);
+    background: linear-gradient(180deg, #ffffff1f, #ffffff0a) border-box, color-mix(in srgb, var(--ground) 62%, transparent) border-box;
+    .sign {
+      background: #ffffff21;
+    }
+    &:is(:hover, :focus-visible) {
+      border-color: color-mix(in srgb, var(--accent) 78%, transparent);
+    }
+  }
+  [data-mode='personal'] {
+    .button-solid {
+      --light: #ff8a4a66;
+      --lines: #ffc27db3;
+      --halo: #5a2c1f;
+      color: #fff;
+      background: linear-gradient(180deg, #46251e, #2a1512 60%) border-box;
+      box-shadow:
+        inset 0 1px 0 #ffffff2e,
+        0 0.9rem 2rem -1.1rem #2a1512b3;
+      .sign {
+        background: #ffc27d;
+        color: #2a1512;
+      }
+    }
+    .button-glass {
+      --light: #ffc27d8c;
+      --lines: #b8320f99;
+      --halo: #fff0dc;
+      border-color: color-mix(in srgb, var(--text) 58%, transparent);
+      background: #ffffffa6 border-box;
+      .sign {
+        background: #2a151217;
+      }
+    }
+  }
+
+  .sign {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--sign);
+    height: var(--sign);
+    border-radius: 99rem;
+    overflow: clip;
+    transition:
+      background-color 0.25s var(--ease-ui),
+      color 0.25s var(--ease-ui);
+    svg {
+      width: 54%;
+      height: 54%;
+    }
+  }
+
+  @media (hover: hover) {
+    .button-glass:is(:hover, :focus-visible) .sign,
+    a:is(:hover, :focus-visible) .button-glass .sign {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+  }
+
+  /* Each sign makes the movement it stands for, once. */
+  :is(.button, a):is(:hover, :focus-visible) .sign {
+    svg {
+      animation: var(--move, none) 0.55s var(--ease-ui);
+    }
+    &:is([data-sign='trail'], [data-sign='done']) path {
+      animation: sign-draw 0.7s var(--ease-scene);
+    }
+    &[data-sign='trail'] path {
+      stroke-dasharray: 1;
+    }
+    &:is([data-sign='out'], [data-sign='skip'], [data-sign='back'], [data-sign='download']) {
+      --move: sign-through;
+    }
+    &:is([data-sign='github'], [data-sign='linkedin'], [data-sign='map'], [data-sign='list'], [data-sign='mail'], [data-sign='copy']) {
+      --move: sign-nod;
+    }
+    &[data-sign='phone'] {
+      --move: sign-ring;
+    }
+    &[data-sign='play'] {
+      --move: sign-press;
+    }
+  }
+  .sign[data-sign='done'] path {
+    stroke-dasharray: 1;
+    animation: sign-draw 0.45s var(--ease-scene);
+  }
+  .sign {
+    --way-x: 0;
+    --way-y: 0;
+    &[data-sign='out'] {
+      --way-x: 1;
+      --way-y: -1;
+    }
+    &[data-sign='skip'] {
+      --way-x: 1;
+    }
+    &[data-sign='back'] {
+      --way-x: -1;
+    }
+    &[data-sign='download'] {
+      --way-y: 1;
+    }
+  }
+}
+/* Leaves on one side of the disc and comes back in on the other. */
+@keyframes sign-through {
+  45% {
+    transform: translate(calc(var(--way-x) * 170%), calc(var(--way-y) * 170%));
+    animation-timing-function: step-end;
+  }
+  46% {
+    transform: translate(calc(var(--way-x) * -170%), calc(var(--way-y) * -170%));
+    animation-timing-function: var(--ease-ui);
+  }
+}
+@keyframes sign-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes sign-nod {
+  40% {
+    transform: rotate(-14deg) scale(1.08);
+  }
+}
+@keyframes sign-ring {
+  20%,
+  60% {
+    transform: rotate(-16deg);
+  }
+  40%,
+  80% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes sign-press {
+  40% {
+    transform: scale(1.3);
+  }
+}
+
+/* A row of choices. The light fill lies behind all of them and slides to the chosen one. */
+@layer components {
+  .chips {
+    isolation: isolate;
+  }
+  .chip {
+    --light: #ff7a3347;
+    --lines: #ffb98fb3;
+    --halo: #2a1a14;
+    --reach: 4.5rem;
+    --rim-width: 1.5px;
+    border: var(--rim-width) solid #66666b;
+    border-radius: 99rem;
+    background-color: #0e0e0fb8;
+    color: var(--text);
+    touch-action: manipulation;
+    > :not(.thumb) {
+      position: relative;
+      z-index: 1;
+    }
+    &:is(:hover, :focus-visible) {
+      border-color: #d0a184;
+    }
+    &[aria-pressed='true'] {
+      --light: #ffffff;
+      --lines: #c65f2a8c;
+      --halo: #f8f7f6;
+      border-color: transparent;
+      background-color: transparent;
+      color: #161617;
+      transition-delay: 0s, 0.1s, 0s, 0s;
+    }
+  }
+  .thumb {
+    position: absolute;
+    z-index: -1;
+    inset: calc(-1 * var(--rim-width));
+    border-radius: 99rem;
+    background: var(--color-paper);
+    box-shadow: 0 0 1.6rem -0.2rem #ffd9bd73;
+    html[data-intro='land'] & {
+      opacity: 0;
+    }
+  }
+  @media (forced-colors: active) {
+    :is(.button, .chip, .lamp)::before,
+    :is(.button, .chip, .lamp)::after,
+    .thumb {
+      display: none;
+    }
+    .button {
+      border-color: LinkText;
+    }
+    button.button {
+      border-color: ButtonText;
+    }
+    .sign {
+      border: 1px solid;
     }
   }
 }
