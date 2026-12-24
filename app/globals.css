@@ -170,6 +170,31 @@
   font-style: italic;
 }
 
+/* The first light reaches a title from the left, while the title comes in from below. */
+@property --dawn {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .dawn {
+      /* Room for the parts of letters that reach out of the line. */
+      padding: 0.16em 0.06em;
+      margin: -0.16em -0.06em;
+      mask-image: linear-gradient(100deg, #000 calc(var(--dawn) * 135% - 35%), #0000003d calc(var(--dawn) * 135%));
+      animation: dawn linear both;
+      animation-timeline: view();
+      animation-range: entry 50% entry calc(100% + 16vh);
+    }
+  }
+}
+@keyframes dawn {
+  from {
+    --dawn: 0;
+  }
+}
+
 /* ---------- layout ---------- */
 
 @utility wrap {
@@ -1012,6 +1037,18 @@
 .map-warmth {
   transition: transform 0.6s var(--ease-scene);
 }
+/* Seen for the first time, the ground rises: the peaks come first, then line after line below them.
+   Only the ink fades. With plain opacity every line would get a layer as large as the whole map. */
+.map-rise path {
+  transition: stroke-opacity 0.45s var(--ease-ui) calc(var(--below) * 42ms);
+  @media print {
+    transition: none;
+  }
+}
+.map-rise[data-waiting] path {
+  stroke-opacity: 0;
+  transition: none;
+}
 @keyframes appear {
   from {
     opacity: 0;
@@ -1022,17 +1059,43 @@
   clip-path: inset(-4rem);
 }
 .leaning > li > * {
+  --down: 0.25s;
   transition:
+    --on 0.35s var(--ease-ui),
     transform 0.25s var(--ease-ui),
     background-color 0.2s var(--ease-ui),
-    box-shadow 0.25s var(--ease-ui);
+    box-shadow 0.25s var(--ease-ui),
+    z-index 0s var(--down);
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     li:hover > & {
-      background-color: #333134;
+      /* Above the other cards until it lies flat again, or they would all need a layer of their own. */
+      --down: 0s;
+      z-index: 1;
       box-shadow: 0 1.4rem 2.6rem -0.9rem #000;
       transform: perspective(48rem) translateZ(1.1rem) rotateX(calc(var(--y, 0) * -7deg)) rotateY(calc(var(--x, 0) * 6deg));
     }
   }
+}
+/* A card with a hill of contour lines. The light of the pointer shows it. */
+.peak {
+  --reach: 11rem;
+  --light: #ff7a332e;
+  --lines: transparent;
+  isolation: isolate;
+  box-shadow: inset 0 0 0 1px #ffffff14;
+  &::before,
+  &::after,
+  svg {
+    z-index: -1;
+  }
+}
+.peak-dark {
+  stroke: #ffffff24;
+}
+.peak-lit {
+  stroke: #ff9a5c;
+  opacity: var(--on);
+  mask: radial-gradient(calc(var(--reach) * 0.9) circle at var(--lx, 50%) var(--ly, 50%), #000 10%, transparent);
 }
 
 /* ---------- books ---------- */

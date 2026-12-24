@@ -91,7 +91,7 @@ export function Treks({ treks, children }: { treks: Trek[]; children: ReactNode 
       </div>
 
       <div className="px-[var(--gutter)] pb-20 pt-14 [--gutter:clamp(1.25rem,4vw,4rem)] nav:pt-[7.4rem] lg:pl-14">
-        <h2 id="treks-title" className="heading text-[clamp(2.25rem,3.75vw,4.25rem)]">
+        <h2 id="treks-title" className="heading dawn text-[clamp(2.25rem,3.75vw,4.25rem)]">
           Trek log
         </h2>
         <ul className="mt-6">

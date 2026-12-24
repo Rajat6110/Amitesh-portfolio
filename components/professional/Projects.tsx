@@ -8,7 +8,6 @@ import { ButtonLink } from '@/components/ui/Button'
 import { Chip } from '@/components/ui/Chip'
 import { Diagram } from '@/components/ui/Diagram'
 import { arriving, Moving } from '@/components/ui/Moving'
-import { SectionTitle } from '@/components/ui/SectionTitle'
 import { defaultFeatured, roles } from '@/content/roles'
 import type { Card } from '@/lib/cards'
 import { cx } from '@/lib/cx'
@@ -115,9 +114,9 @@ function List({ projects, role }: { projects: Card[]; role: string | null }) {
 
   return (
     <div className="wrap pb-24 pt-12 lg:pb-36 lg:pt-16">
-      <SectionTitle id="all-projects" className="sr-only">
+      <h2 id="all-projects" className="sr-only">
         All projects
-      </SectionTitle>
+      </h2>
       <Moving>
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
           <div role="group" aria-label="Show" className="chips flex flex-wrap gap-2">

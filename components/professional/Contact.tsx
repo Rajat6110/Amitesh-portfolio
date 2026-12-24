@@ -7,12 +7,12 @@ import { profile } from '@/content/profile'
 
 export function Contact() {
   return (
-    <section id="contact" data-window="summit" tabIndex={-1} aria-labelledby="contact-title" className="full-screen relative isolate flex flex-col overflow-hidden">
+    <section id="contact" data-window="summit" tabIndex={-1} aria-labelledby="contact-title" className="full-screen relative isolate flex flex-col overflow-hidden supports-[overflow:clip]:overflow-clip">
       <MountainView name="summit" tablet={false} alt="The view from the summit before sunrise: a sea of clouds with peaks above it, and the orange trail reaching the top." />
       <div aria-hidden className="shade-summit absolute inset-0 -z-10" />
 
       <div className="wrap flex grow flex-col pb-8 pt-28 lg:pt-[17svh]">
-        <h2 id="contact-title" className="heading type-hero !leading-none">
+        <h2 id="contact-title" className="heading type-hero dawn !leading-none">
           {profile.contact.title.map((line) => (
             <span key={line} className="sm:block">
               {line}{' '}

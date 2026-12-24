@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+import { Seen } from '@/components/ui/Seen'
 import { skillGroups } from '@/content/skills'
 import { projects } from '@/content/projects'
 import { projectsWith } from '@/lib/order'
@@ -12,9 +14,10 @@ export function Skills() {
   }))
 
   return (
-    <section id="skills" tabIndex={-1} aria-labelledby="skills-title" className="relative overflow-hidden bg-ground">
+    <section id="skills" tabIndex={-1} aria-labelledby="skills-title" className="relative overflow-hidden bg-ground supports-[overflow:clip]:overflow-clip">
       <SkillsView skills={skills} names={mapNames} groups={skillGroups.map(({ id, name, also }) => ({ id, name, also }))}>
-        <svg viewBox={`0 0 ${sheet.width} ${sheet.height}`} className="map-sheet absolute inset-0 size-full" aria-hidden>
+        <Seen share={0.3} aria-hidden className="map-rise absolute inset-0">
+        <svg viewBox={`0 0 ${sheet.width} ${sheet.height}`} className="map-sheet absolute inset-0 size-full">
           <defs>
             <radialGradient id="ground">
               <stop offset="0" stopColor="#434245" />
@@ -27,11 +30,12 @@ export function Skills() {
           ))}
           {/* The light in SkillsView draws the same lines again, in its own colours. */}
           <g id="map-lines" fill="none">
-            {mapLines.map((line) => (
-              <path key={line.level} d={line.d} stroke={line.strong ? 'var(--strong-line, #98979a)' : 'var(--line, #4b4b4e)'} strokeWidth={line.strong ? 1.35 : 1} />
+            {mapLines.map((line, i) => (
+              <path key={line.level} d={line.d} style={{ '--below': mapLines.length - 1 - i } as CSSProperties} stroke={line.strong ? 'var(--strong-line, #98979a)' : 'var(--line, #4b4b4e)'} strokeWidth={line.strong ? 1.35 : 1} />
             ))}
           </g>
         </svg>
+        </Seen>
       </SkillsView>
       <Certifications />
     </section>

@@ -18,7 +18,7 @@ export function SideProjects() {
   return (
     <section id="side-projects" data-rest="1184" data-cream tabIndex={-1} aria-labelledby="side-projects-title" className="bg-cream nav:-scroll-mt-20">
       <div className="wrap pb-20 pt-16 nav:pt-28 lg:pb-28">
-        <h2 id="side-projects-title" className="heading text-[clamp(2.25rem,3.75vw,4.25rem)]">
+        <h2 id="side-projects-title" className="heading dawn text-[clamp(2.25rem,3.75vw,4.25rem)]">
           Side projects
         </h2>
         <p className="mt-3 text-[1.1875rem] text-quiet">Small apps, built for fun.</p>

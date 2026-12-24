@@ -4,8 +4,8 @@ import { expect, test, type Page } from '@playwright/test'
 const rules = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
 
 async function check(page: Page, label: string) {
-  // Colours are measured once every fade has finished.
-  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((animation) => animation.finished)))
+  // Colours are measured once every fade has finished. What follows the scrolling never finishes by itself.
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((animation) => animation.timeline === document.timeline && animation.finished)))
   const { violations } = await new AxeBuilder({ page }).withTags(rules).analyze()
   const short = violations.map((v) => `${v.id}: ${v.nodes.slice(0, 4).map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`)
   expect(short, label).toEqual([])

@@ -11,7 +11,7 @@ export function Writing({ articles }: { articles: Article[] }) {
   return (
     <section id="writing" data-cream tabIndex={-1} aria-labelledby="writing-title" className="bg-cream">
       <div className="wrap py-16 lg:pb-24 lg:pt-12">
-        <h2 id="writing-title" className="heading text-[clamp(1.875rem,2.75vw,3.25rem)]">
+        <h2 id="writing-title" className="heading dawn text-[clamp(1.875rem,2.75vw,3.25rem)]">
           On the writing desk
         </h2>
         <ul className="mt-7 grid gap-4 md:grid-cols-3 lg:gap-5">

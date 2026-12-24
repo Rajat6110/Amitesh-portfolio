@@ -49,8 +49,10 @@ function cut(from: number, to: number): Point[] {
   return [from <= first[0] ? first : [from, ground(from)], ...points.filter((p) => p !== first), ...(to < last[0] ? [[to, ground(to)] as Point] : [])]
 }
 
-export const backHill = hill(line(back, 0.5))
-export const middleHill = hill(line(middle, 0.5))
+export const backRidge = line(back, 0.5)
+export const middleRidge = line(middle, 0.5)
+export const backHill = hill(backRidge)
+export const middleHill = hill(middleRidge)
 export const frontHill = hill(line(trail, 0.6))
 export const walked = (to: number) => line(cut(-10, to), 0.6)
 export const ahead = (from: number) => line(cut(from, 1610), 0.6)
