@@ -90,7 +90,7 @@ Nothing is broken without these. A missing link, photo or section is simply not 
 
 | What | Where |
 |---|---|
-| A photo for the About section. Until then a small map of a real gradient descent stands there | `profile.ts`, `photo` |
+| A photo for the About section. Until then the map with the gradient descent stands there. It moves below the story when there is a photo | `profile.ts`, `photo` |
 | Links to the four certificates | `certifications.ts`, `proof` |
 | Your own books, articles, treks and hobbies | `books.ts`, `articles.ts`, `treks.ts`, `hobbies.ts` |
 | A link or a screenshot for Wafer Fault Detection and for the Spotify Listening Dashboard | `projects.ts` |

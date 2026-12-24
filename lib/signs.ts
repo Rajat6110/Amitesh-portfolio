@@ -1,5 +1,5 @@
 /** The small sign on a button. It says what a press does, so nobody lands in a new tab or a download by surprise. */
-export type Sign = 'trail' | 'back' | 'out' | 'download' | 'github' | 'linkedin' | 'play' | 'mail' | 'phone' | 'copy' | 'done' | 'map' | 'list' | 'skip'
+export type Sign = 'trail' | 'back' | 'out' | 'download' | 'github' | 'linkedin' | 'play' | 'mail' | 'phone' | 'copy' | 'done' | 'map' | 'list' | 'skip' | 'again'
 
 /** Sites with a sign of their own, and everything below them. */
 const sites: [host: string, sign: Sign][] = [

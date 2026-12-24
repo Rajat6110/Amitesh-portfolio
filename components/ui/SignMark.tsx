@@ -55,6 +55,12 @@ const marks: Record<Sign, ReactNode> = {
   ),
   list: <path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10M5 6.5h.01M5 12h.01M5 17.5h.01" />,
   skip: <path d="m5 6 6 6-6 6M13 6l6 6-6 6" />,
+  again: (
+    <>
+      <path d="M19.6 13.5a7.8 7.8 0 1 1-2.1-6.9L20 9" />
+      <path d="M20 4.5V9h-4.5" />
+    </>
+  ),
 }
 
 export function SignMark({ sign }: { sign: Sign }) {

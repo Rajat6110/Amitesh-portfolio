@@ -28,6 +28,11 @@ export function About() {
               {about.now.text}
             </p>
           </div>
+          {about.photo && (
+            <div className="mt-12 max-w-[39rem]">
+              <Descent />
+            </div>
+          )}
         </div>
 
         <div className="lg:pt-3">

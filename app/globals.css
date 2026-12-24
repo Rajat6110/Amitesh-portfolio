@@ -442,6 +442,19 @@
 
 /* System diagrams are complete unless a scene turns these numbers back. They all run from 0 to 1. */
 @layer components {
+  /* The map in About. The arrow that shows which way is down needs a mouse. */
+  .walk {
+    [data-down] {
+      opacity: 0;
+      transition: opacity 0.2s var(--ease-ui);
+    }
+    @media (hover: hover) {
+      &:hover [data-down] {
+        opacity: 1;
+      }
+    }
+  }
+
   .diagram {
     .diagram-side {
       stroke: #7b7b80;
@@ -820,6 +833,9 @@
     &[data-sign='phone'] {
       --move: sign-ring;
     }
+    &[data-sign='again'] {
+      --move: sign-turn;
+    }
     &[data-sign='play'] {
       --move: sign-press;
     }
@@ -865,6 +881,11 @@
 @keyframes sign-nod {
   40% {
     transform: rotate(-14deg) scale(1.08);
+  }
+}
+@keyframes sign-turn {
+  to {
+    transform: rotate(360deg);
   }
 }
 @keyframes sign-ring {
