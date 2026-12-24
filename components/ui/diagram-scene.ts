@@ -1,14 +1,19 @@
-import { part } from '@/motion/easing'
+import { part, swing } from '@/motion/easing'
 import { course, sketch } from '@/motion/scroll/course'
 import { dial } from '@/motion/scroll/dial'
 import type { Scene } from '@/motion/scroll/scenes'
 
 /**
- * The drawing builds itself while it comes into view. Then one request travels through the system: a bright point
- * walks the path and lights every box it reaches. In a pinned scene that happens while the scene stays on screen.
+ * The drawing lies on the ground like a map. It stands up and builds itself while it comes into view. Then one request
+ * travels through the system: a bright point walks the path and lights every box it reaches. In a pinned scene that
+ * happens while the scene stays on screen.
  */
 export function follow(figure: HTMLElement): Scene[] {
   const sheet = figure.querySelector<SVGSVGElement>('svg.diagram')!
+  /** Its place on the page stays the same while it stands up. */
+  const place = sheet.parentElement!
+  /** It waits until its upper half is on the screen. Words are only perfectly sharp without any transform, so in the end there is none. */
+  const stand = (p: number) => (sheet.style.transform = p < 1 ? `perspective(1200px) rotateX(${(56 * (1 - part(p, 0.25, 1, swing))).toFixed(2)}deg)` : '')
   const all = (selector: string) => [...sheet.querySelectorAll<SVGElement>(selector)]
 
   const pieces = all('[data-order]')
@@ -31,14 +36,20 @@ export function follow(figure: HTMLElement): Scene[] {
 
   return [
     {
-      over: pinned ?? sheet,
+      over: pinned ?? place,
       from: pinned ? 'top 78%' : 'top 88%',
       to: pinned ? 'top 16%' : 'top 52%',
-      draw: (p) => appear(p).forEach((v, i) => drawn[i]!.set(v)),
-      clear: () => drawn.forEach((d) => d.clear()),
+      draw(p) {
+        stand(p)
+        appear(p).forEach((v, i) => drawn[i]!.set(v))
+      },
+      clear() {
+        stand(1)
+        drawn.forEach((d) => d.clear())
+      },
     },
     {
-      over: pinned ?? sheet,
+      over: pinned ?? place,
       from: pinned ? 'top 16%' : 'top 54%',
       to: pinned ? 'bottom 107%' : 'bottom 58%',
       draw(p) {
