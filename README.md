@@ -124,8 +124,8 @@ This writes the whole site to `out/` as plain files, so any web host can serve i
 - **Render:** new static site from this repository, build command `npm ci && npm run build`, publish directory `out`. It
   needs no settings until you add a domain of your own.
 - **Vercel:** import the repository. It needs no settings until you add a domain of your own.
-- **Cloudflare:** build command `npm run build`, output folder `out`, and `NEXT_PUBLIC_SITE_URL` as a build variable. A
-  Worker also needs `"assets": { "directory": "./out", "not_found_handling": "404-page" }` in its `wrangler.jsonc`.
+- **Cloudflare:** import the repository as a Worker, build command `npm run build`, deploy command `npx wrangler deploy`.
+  `wrangler.jsonc` tells it to serve `out/`. Its `name` has to match the name of the Worker. Set `NEXT_PUBLIC_SITE_URL` as a build variable.
 - **Anywhere else:** upload `out/` and use `404.html` for addresses that do not exist.
 
 ## Check your work

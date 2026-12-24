@@ -2,6 +2,7 @@ node_modules/
 .next/
 out/
 .cache/
+.wrangler/
 test-results/
 playwright-report/
 next-env.d.ts

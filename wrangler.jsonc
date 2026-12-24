@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // The site is plain files. Without this, Cloudflare takes it for a Next.js server and the deploy fails.
+  "name": "amitesh-portfolio",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
