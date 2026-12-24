@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import sharp from 'sharp'
+import { ground } from '@/components/professional/ridges'
 import { camps } from '@/content/experience'
 
 const settle = (page: Page) => page.evaluate(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame) })
@@ -95,6 +96,26 @@ test.describe('the climb', () => {
         }
       }
     })
+
+  test('the words about the next camp keep clear of the trail', async ({ page }) => {
+    await page.goto('/?scene=still')
+    for (const [width, height] of [[1280, 633], [1366, 657], [1440, 900], [1920, 1080], [2560, 1300]] as const) {
+      await page.setViewportSize({ width, height })
+      await settle(page)
+      // The hills are drawn on a sheet of 1600 by 1000, which is stretched over the whole scene.
+      const [sheet, words] = await page.evaluate(() =>
+        [document.querySelector('#experience svg:has([data-rim])')!, [...document.querySelectorAll('.next-camp')].find((e) => e.getBoundingClientRect().width > 0)!].map((e) => {
+          const { x, y, width, height } = e.getBoundingClientRect()
+          return { x, y, width, height }
+        }),
+      )
+      for (let x = words!.x; x <= words!.x + words!.width; x += 4) {
+        const trail = sheet!.y + (ground(((x - sheet!.x) / sheet!.width) * 1600) / 1000) * sheet!.height
+        expect(Math.min(Math.abs(trail - words!.y), Math.abs(trail - words!.y - words!.height)), `at ${x}, ${width} by ${height}`).toBeGreaterThan(6)
+        expect(trail < words!.y || trail > words!.y + words!.height, `crossed at ${x}, ${width} by ${height}`).toBe(true)
+      }
+    }
+  })
 
   test('the ridges catch the light of the sun, more of it the closer they are', async ({ page }) => {
     await page.goto('/?scene=still')
