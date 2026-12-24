@@ -115,51 +115,53 @@ export function Diagram({ data, drawnFrom, className }: { data: Data; drawnFrom:
   return (
     <figure ref={figure} className={className}>
       <DiagramSteps data={data} className={show.list} />
-      <svg viewBox={`0 0 ${W} ${H}`} className={cx('diagram h-auto w-full overflow-visible', show.drawing)} aria-hidden>
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-          {data.side.map(([from, to]) => (
-            <path key={from + to} d={route(boxes[from]!, boxes[to]!).d} data-order={Math.max(order.indexOf(from), order.indexOf(to)) - 0.5} className="diagram-side" />
-          ))}
-          {legs.map(({ d }, i) => (
-            <path key={d} d={d} pathLength={100} data-order={i + 0.5} className="diagram-way" />
-          ))}
-          {legs.map(({ d }) => (
-            <g key={d} data-leg>
-              {glow.map(([width, opacity]) => (
-                <path key={width} d={d} pathLength={100} strokeWidth={width} strokeOpacity={opacity} />
-              ))}
-            </g>
-          ))}
-        </g>
-        {data.nodes.map((n) => {
-          const box = boxes[n.id]!
-          const stop = data.path.indexOf(n.id)
-          return (
-            <g key={n.id} transform={`translate(${box.x} ${box.y})`} data-order={order.indexOf(n.id)} data-stop={stop < 0 ? undefined : stop} className="diagram-box">
-              <rect width={box.w} height={NODE} rx={CORNER} />
-              {stop >= 0 && (
-                <g fill="none">
-                  <rect width={box.w} height={NODE} rx={CORNER} className="diagram-glow" />
-                  {halves(box, legs[stop - 1], legs[stop]).map((d, half) => (
-                    <path key={half} d={d} pathLength={100} className="diagram-edge" style={{ '--way': half ? -1 : 1 } as CSSProperties} />
-                  ))}
-                </g>
-              )}
-              <text x={INSET} y="34" fill="var(--text)" fontWeight="640" className="text-[18px] max-[96rem]:text-[19.5px]">
-                {n.title}
-              </text>
-              <text x={INSET} y="57" fill="var(--quiet)" className="text-[15px] max-[96rem]:text-[16.75px]">
-                {n.note}
-              </text>
-            </g>
-          )
-        })}
-        <g data-request opacity="0">
-          <circle r="19" fill="var(--accent)" opacity="0.2" />
-          <circle r="10.5" fill="var(--accent)" opacity="0.5" />
-          <circle r="5.5" fill="#fff3e6" />
-        </g>
-      </svg>
+      <div className={show.drawing}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="diagram h-auto w-full origin-bottom overflow-visible" aria-hidden>
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+            {data.side.map(([from, to]) => (
+              <path key={from + to} d={route(boxes[from]!, boxes[to]!).d} data-order={Math.max(order.indexOf(from), order.indexOf(to)) - 0.5} className="diagram-side" />
+            ))}
+            {legs.map(({ d }, i) => (
+              <path key={d} d={d} pathLength={100} data-order={i + 0.5} className="diagram-way" />
+            ))}
+            {legs.map(({ d }) => (
+              <g key={d} data-leg>
+                {glow.map(([width, opacity]) => (
+                  <path key={width} d={d} pathLength={100} strokeWidth={width} strokeOpacity={opacity} />
+                ))}
+              </g>
+            ))}
+          </g>
+          {data.nodes.map((n) => {
+            const box = boxes[n.id]!
+            const stop = data.path.indexOf(n.id)
+            return (
+              <g key={n.id} transform={`translate(${box.x} ${box.y})`} data-order={order.indexOf(n.id)} data-stop={stop < 0 ? undefined : stop} className="diagram-box">
+                <rect width={box.w} height={NODE} rx={CORNER} />
+                {stop >= 0 && (
+                  <g fill="none">
+                    <rect width={box.w} height={NODE} rx={CORNER} className="diagram-glow" />
+                    {halves(box, legs[stop - 1], legs[stop]).map((d, half) => (
+                      <path key={half} d={d} pathLength={100} className="diagram-edge" style={{ '--way': half ? -1 : 1 } as CSSProperties} />
+                    ))}
+                  </g>
+                )}
+                <text x={INSET} y="34" fill="var(--text)" fontWeight="640" className="text-[18px] max-[96rem]:text-[19.5px]">
+                  {n.title}
+                </text>
+                <text x={INSET} y="57" fill="var(--quiet)" className="text-[15px] max-[96rem]:text-[16.75px]">
+                  {n.note}
+                </text>
+              </g>
+            )
+          })}
+          <g data-request opacity="0">
+            <circle r="19" fill="var(--accent)" opacity="0.2" />
+            <circle r="10.5" fill="var(--accent)" opacity="0.5" />
+            <circle r="5.5" fill="#fff3e6" />
+          </g>
+        </svg>
+      </div>
       <figcaption className={cx('mt-5 text-quiet', show.caption)}>{data.caption}</figcaption>
     </figure>
   )
