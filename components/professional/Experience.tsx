@@ -112,7 +112,7 @@ function Scene() {
       <div className="relative aspect-[16/10] max-h-[75rem] w-full pin-lg:aspect-auto pin-lg:h-[88%] pin-lg:max-h-none pin-low:h-[80%]">
         <Slope arrived={open === latest} />
         <i data-climb="light" aria-hidden className="climb-light absolute -ml-[5px] -mt-[5px] size-2.5 rounded-full opacity-0" />
-        <p className={cx('next-camp absolute right-[3.4%] top-[34.5%] strong-label text-[1.1875rem] transition-opacity duration-200', open !== latest && 'opacity-0')}>{experience.next}</p>
+        <p className={cx('next-camp absolute right-[3.4%] top-[39%] strong-label text-[1.1875rem] transition-opacity duration-200', open !== latest && 'opacity-0')}>{experience.next}</p>
 
         <ol>
           {camps.map((c, i) => {
