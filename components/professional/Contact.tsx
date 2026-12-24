@@ -1,10 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { buttonLook, ButtonLink } from '@/components/ui/Button'
+import { Button, ButtonLink } from '@/components/ui/Button'
 import { MountainView } from '@/components/ui/Scene'
 import { profile } from '@/content/profile'
-import { cx } from '@/lib/cx'
 
 export function Contact() {
   return (
@@ -24,23 +23,23 @@ export function Contact() {
         <Email />
         <ul className="mt-5 flex flex-wrap gap-3">
           <li>
-            <ButtonLink href={profile.linkedin.href} look="outline">
+            <ButtonLink href={profile.linkedin.href} look="glass">
               LinkedIn
             </ButtonLink>
           </li>
           <li>
-            <ButtonLink href={profile.github.href} look="outline">
+            <ButtonLink href={profile.github.href} look="glass">
               GitHub
             </ButtonLink>
           </li>
           <li>
-            <ButtonLink href={profile.phone.href} look="outline" className="tabular-nums">
+            <ButtonLink href={profile.phone.href} look="glass" className="tabular-nums">
               <span className="sr-only">Call </span>
               {profile.phone.label}
             </ButtonLink>
           </li>
           <li>
-            <ButtonLink href={profile.resume} look="outline" download>
+            <ButtonLink href={profile.resume} look="glass" download>
               Download resume
             </ButtonLink>
           </li>
@@ -68,12 +67,16 @@ function Email() {
 
   return (
     <div className="mt-8 flex flex-wrap items-stretch gap-3">
-      <a href={`mailto:${profile.email}`} className={cx(buttonLook.base, buttonLook.solid, 'max-xs:!px-4 max-xs:text-base')}>
-        {profile.email}
-      </a>
-      <button type="button" onClick={copy} className={cx(buttonLook.base, buttonLook.outline, 'min-w-[8.6rem]')}>
-        {state === 'copied' ? 'Copied' : state === 'failed' ? 'Select and copy' : 'Copy email'}
-      </button>
+      <ButtonLink href={`mailto:${profile.email}`}>{profile.email}</ButtonLink>
+      <Button sign={state === 'copied' ? 'done' : 'copy'} look="glass" onClick={copy}>
+        <span className="grid *:col-start-1 *:row-start-1">
+          <span>{state === 'copied' ? 'Copied' : state === 'failed' ? 'Select and copy' : 'Copy email'}</span>
+          {/* Keeps the room, so nothing next to it moves. */}
+          <span aria-hidden className="invisible">
+            Copy email
+          </span>
+        </span>
+      </Button>
       <span role="status" className="sr-only">
         {state === 'copied' ? 'Email address copied' : state === 'failed' ? 'Copying is blocked in this browser. Select the address and copy it.' : ''}
       </span>

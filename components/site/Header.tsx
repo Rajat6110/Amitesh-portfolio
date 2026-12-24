@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { profile } from '@/content/profile'
+import { ButtonLink } from '@/components/ui/Button'
 import { cx } from '@/lib/cx'
 import { currentSection, useScroll } from '@/lib/scroll'
 import { ModeSwitch } from './ModeSwitch'
@@ -50,7 +51,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
     >
       <a
         href="#content"
-        className="pointer-events-auto absolute left-4 top-3 z-10 -translate-y-24 rounded-sm bg-paper px-4 py-3 font-semibold text-ink focus:translate-y-0"
+        className="pointer-events-auto absolute left-4 top-3 z-10 -translate-y-24 rounded-full bg-paper px-5 py-3 font-semibold text-ink focus:translate-y-0"
       >
         Skip to the content
       </a>
@@ -124,7 +125,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
             aria-label="Open the menu"
             data-arrive="5"
             onClick={() => menu.current?.showModal()}
-            className="pointer-events-auto -mr-2.5 grid size-11 place-items-center rounded-sm nav:hidden"
+            className="pointer-events-auto -mr-2.5 grid size-11 place-items-center rounded-full nav:hidden"
           >
             <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
               <path d="M4 8.5h16M4 15.5h16" />
@@ -147,7 +148,7 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
               autoFocus
               aria-label="Close the menu"
               onClick={() => menu.current?.close()}
-              className="-mr-2.5 grid size-11 place-items-center rounded-sm"
+              className="-mr-2.5 grid size-11 place-items-center rounded-full"
             >
               <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
                 <path d="M6 6l12 12M18 6L6 18" />
@@ -165,19 +166,19 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
               ))}
             </ul>
           </nav>
-          <div className="mt-auto flex flex-wrap gap-x-7 gap-y-1 pt-8 font-semibold">
-            <a href={profile.resume} target="_blank" className="flex min-h-11 items-center text-accent-text">
+          <div className="mt-auto flex flex-wrap gap-2.5 pt-8">
+            <ButtonLink href={profile.resume} target="_blank" size="small">
               Resume
-            </a>
-            <a href={`mailto:${profile.email}`} className="flex min-h-11 min-w-11 items-center">
+            </ButtonLink>
+            <ButtonLink href={`mailto:${profile.email}`} look="glass" size="small">
               Email
-            </a>
-            <a href={profile.github.href} className="flex min-h-11 items-center">
+            </ButtonLink>
+            <ButtonLink href={profile.github.href} look="glass" size="small">
               GitHub
-            </a>
-            <a href={profile.linkedin.href} className="flex min-h-11 items-center">
+            </ButtonLink>
+            <ButtonLink href={profile.linkedin.href} look="glass" size="small">
               LinkedIn
-            </a>
+            </ButtonLink>
           </div>
         </div>
       </dialog>
