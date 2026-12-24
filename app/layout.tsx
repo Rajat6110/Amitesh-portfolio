@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Glide } from '@/components/site/Glide'
 import { Header } from '@/components/site/Header'
-import { firstVisit } from '@/components/stage/first-visit'
 import { Intro } from '@/components/stage/Intro'
+import { prelude } from '@/components/stage/prelude'
 import { Stage } from '@/components/stage/Stage'
 import { Wipe } from '@/components/stage/Wipe'
 import type { NavLink } from '@/components/site/nav'
@@ -37,7 +37,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning className={`${archivo.variable} ${archivoItalic.variable} ${archivoNarrow.variable} ${archivoRupee.variable}`}>
       {opening !== 'off' && (
         <head>
-          <script dangerouslySetInnerHTML={{ __html: firstVisit }} />
+          <script dangerouslySetInnerHTML={{ __html: prelude }} />
         </head>
       )}
       <body>

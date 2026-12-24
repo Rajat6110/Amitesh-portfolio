@@ -103,10 +103,10 @@ Copy `.env.example` to `.env.local`, or enter the same names where the site is h
 | Name | What it does |
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | The final address, for example `https://amitesh.dev`. Shared links, their pictures and search engines need it |
-| `NEXT_PUBLIC_INTRO` | What a first visit opens with: `live` (the default), `video` (plays `public/intro.mp4`) or `off` |
+| `NEXT_PUBLIC_INTRO` | What the home screen opens with, every time it is loaded: `live` (the default), `video` (plays `public/intro.mp4`) or `off` |
 | `NEXT_PUBLIC_SHOW_SAMPLES` | `true` shows the samples in a build as well |
 
-To look at one thing on its own, add it to the address: `/?intro=play` plays the intro again, `/?role=fde` opens with a
+To look at one thing on its own, add it to the address: `/?intro=off` leaves out the intro, `/?role=fde` opens with a
 role chosen, and `/?scene=still` keeps the still pictures.
 
 ## Publish

@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { roles } from '../../content/roles'
+import { published } from '../../playwright.config'
 import { changed, difference, shifted } from './pictures'
 
-// Every test here is a first visit.
-test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 960, height: 600 } })
+// The site with the samples has no intro, so that all the other tests can start at once.
+test.use({ baseURL: published, viewport: { width: 960, height: 600 } })
 
 const skip = (page: Page) => page.getByRole('button', { name: 'Skip intro' })
 const headline = (page: Page) => page.getByRole('heading', { level: 1 })
@@ -108,12 +109,56 @@ for (const [screen, width, height] of [
     expect(await difference(await page.screenshot(), await again.screenshot())).toBeLessThan(1)
     await again.close()
 
-    await page.reload()
-    await expect(headline(page)).toBeVisible()
-    await expect(page.locator('html')).not.toHaveAttribute('data-intro', /./)
-    await expect(skip(page)).toHaveCount(0)
+    // And it is there again after a refresh.
+    await page.reload({ waitUntil: 'commit' })
+    await expect(page.locator('html')).toHaveAttribute('data-intro', 'play', { timeout: 20_000 })
   })
 }
+
+test('plays on every refresh, wherever the page was', async ({ page }) => {
+  const html = page.locator('html')
+  const top = () => page.evaluate(() => scrollY)
+  await page.goto('/?scene=live')
+  for (const time of ['first', 'second']) {
+    await skip(page).click()
+    await over(page, 1500)
+    await page.mouse.wheel(0, 3000)
+    await expect.poll(top, time).toBeGreaterThan(2000)
+    await page.reload()
+    // It starts at the top, plays, and is not ended by the browser on its way back down.
+    await expect(html).toHaveAttribute('data-intro', 'play', { timeout: 20_000 })
+    await page.waitForTimeout(600)
+    await expect(html).toHaveAttribute('data-intro', 'play')
+    expect(await top()).toBe(0)
+  }
+})
+
+test('a link to a section leads there, and a refresh plays the intro', async ({ page }) => {
+  await page.goto('/?role=ds&scene=live#skills')
+  await expect(page.locator('#skills')).toBeInViewport()
+  await expect(skip(page)).toHaveCount(0)
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-intro', 'play', { timeout: 20_000 })
+  await skip(page).click()
+  await over(page, 1500)
+  // It ends on the home screen, with everything else as it was.
+  await expect(headline(page)).toBeInViewport()
+  await expect(page).toHaveURL(/\/\?role=ds&scene=live$/)
+  await expect(page.getByRole('button', { name: 'Data Scientist' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('someone who comes back with the back button goes on where they were', async ({ page }) => {
+  await page.goto('/?scene=live')
+  await skip(page).click()
+  await over(page, 1500)
+  await page.mouse.wheel(0, 2500)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1500)
+  await page.waitForTimeout(500)
+  await page.goto('/projects/urbanflow')
+  await page.goBack({ waitUntil: 'commit' })
+  await expect(page.locator('html')).not.toHaveAttribute('data-intro', /./)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1500)
+})
 
 const exits: [string, (page: Page) => Promise<unknown>][] = [
   ['the button', (page) => skip(page).click()],
@@ -185,8 +230,6 @@ for (const [where, path] of [
     await expect(page.locator('html')).not.toHaveAttribute('data-intro', /./)
     await page.waitForLoadState('load')
     await expect(skip(page)).toHaveCount(0)
-    // It is kept for the first real visit to the home screen.
-    expect(await page.evaluate(() => localStorage.getItem('intro'))).toBeNull()
   })
 }
 

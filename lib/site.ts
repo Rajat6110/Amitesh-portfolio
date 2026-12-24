@@ -12,7 +12,7 @@ export const siteUrl = (address || 'http://localhost:3000').replace(/\/+$/, '')
 type Opening = 'live' | 'video' | 'off'
 
 /**
- * What a first visit to the home screen opens with.
+ * What the home screen opens with.
  * live:  the mountain builds itself from data, drawn in the browser
  * video: plays public/intro.mp4 instead. Put the file there first
  * off:   goes straight to the home screen
