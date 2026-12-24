@@ -41,8 +41,8 @@ export function Learnings() {
         </div>
 
         {/* Pointing at a layer or its row lights that layer. */}
-        <Core className="core grid gap-y-10 md:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] lg:max-xl:max-w-[56rem]">
-          <div data-core className="relative mx-auto w-full max-w-[24rem] self-start md:max-w-[33rem]" style={{ aspectRatio: ratio }}>
+        <Core ratio={ratio} className="core grid gap-y-10 md:grid-cols-[min(50.5%,33rem,var(--whole))_minmax(0,1fr)] lg:max-xl:max-w-[56rem]">
+          <div data-core className="relative mx-auto w-full max-w-[min(24rem,var(--whole))] self-start md:max-w-none" style={{ aspectRatio: ratio }}>
             <p className="sr-only">
               A drilled core sample in five layers. From the ground up: Python as building blocks, NumPy and pandas as a table of bars, statistics as a bell curve, machine learning as a valley with a path to its lowest
               point, and 100 days of ML as a summit with nine flags, one for each notebook.
@@ -59,13 +59,13 @@ export function Learnings() {
             {rows.map((row, i) => (
               <li key={row.id} data-row={row.id} className="border-t border-line md:absolute md:inset-0 md:border-0">
                 {/* The line that ties the row to its layer. */}
-                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-y-0 left-0 core-tie hidden h-full w-14 md:block">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-y-0 left-0 core-tie hidden h-full w-11 md:block">
                   <path d={`M0 ${row.middle}L100 ${rowAt(i)}`} vectorEffect="non-scaling-stroke" className="core-line" />
                 </svg>
                 <span aria-hidden className="core-dot core-tied absolute -left-1 -mt-1 hidden size-2 rounded-full md:block" style={{ top: `${row.middle}%` }} />
-                <a href={row.repo} target="_blank" rel="noreferrer" className="group block py-4 md:absolute md:inset-x-0 md:top-(--at) md:-mt-[1.05rem] md:ml-[4.25rem] md:py-0" style={{ '--at': `${rowAt(i)}%` } as CSSProperties}>
+                <a href={row.repo} target="_blank" rel="noreferrer" className="group block py-4 md:absolute md:inset-x-0 md:top-(--at) md:-mt-[1.05rem] md:ml-[3.375rem] md:py-0" style={{ '--at': `${rowAt(i)}%` } as CSSProperties}>
                   <span className="subheading type-sub block !leading-[1.4] transition-colors duration-200 group-hover:text-accent">{row.name}</span>
-                  <span className="mt-0.5 block text-[#d3d2d1]">{row.topics}</span>
+                  <span className="core-topics mt-0.5 block text-[#d3d2d1]">{row.topics}</span>
                   <span className="type-small mt-1 block text-quiet">
                     {row.notebooks} notebooks, {row.lines.toLocaleString('en-US')} lines.{' '}
                     <span className="text-accent-text underline-offset-4 group-hover:underline">Read the code</span>
