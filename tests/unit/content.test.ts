@@ -40,6 +40,14 @@ describe('projects', () => {
       expect(alt.length).toBeGreaterThan(20)
     }
   })
+
+  it.each(projects)('$name counts as a live demo on the skill map only when it has one', ({ links, skills }) => {
+    expect(skills.includes('demos')).toBe(Boolean(links.live))
+  })
+
+  it.each(projects.filter((p) => p.links.live?.endsWith('.onrender.com')))('$name says that its free server needs a moment to wake up', ({ liveNote }) => {
+    expect(liveNote).toContain('the first load can take about a minute')
+  })
 })
 
 describe('the rest of the content', () => {
