@@ -71,6 +71,9 @@ npm run screenshot -- ~/Desktop/wafer.png
 Both make small, sharp files in the right place and print the line to paste into `content/`. They also drop the hidden
 notes a phone saves, such as where a photo was taken.
 
+The first screenshot of a project stands at the top of its case study, and appears in the project list when a mouse is on
+the row. A project without one gets a hill in both places. Its shape comes from the name, so every hill is different.
+
 ### Books, articles, treks and hobbies
 
 The entries you see while working are samples from the design, marked `sample: true`. **They are never published.**
