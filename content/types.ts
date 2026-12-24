@@ -131,6 +131,16 @@ export interface Trek extends Sample {
   planned?: true
 }
 
+export interface SideProject {
+  name: string
+  /** What it is, in three or four words. */
+  line: string
+  text: string
+  /** What lies on the desk above it. Without one, it gets a small hill of its own. */
+  object?: 'map' | 'book'
+  href: string
+}
+
 export interface Hobby extends Sample {
   name: string
   line: string

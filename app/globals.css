@@ -761,8 +761,9 @@
       border-color: color-mix(in srgb, var(--accent) 78%, transparent);
     }
   }
+  /* The end of the personal page is dark again, and says so with a mode of its own. */
   [data-mode='personal'] {
-    .button-solid {
+    .button-solid:not([data-mode='professional'] *) {
       --light: #ff8a4a66;
       --lines: #ffc27db3;
       --halo: #5a2c1f;
@@ -776,7 +777,7 @@
         color: #2a1512;
       }
     }
-    .button-glass {
+    .button-glass:not([data-mode='professional'] *) {
       --light: #ffc27d8c;
       --lines: #b8320f99;
       --halo: #fff0dc;
@@ -1181,6 +1182,306 @@
   .book-shadow {
     opacity: 0.36;
     transition: opacity 0.5s 0.2s var(--ease-ui);
+  }
+}
+
+/* ---------- side projects ---------- */
+
+/* Things on a desk in the sun, which stands at the upper right, as in the sky above. Every number runs from 0 to 1. */
+@property --flat {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --route {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --open {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@property --page {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.thing {
+  box-shadow: 0 1.2rem 2.4rem -1.8rem #2a151266;
+  transition: box-shadow 0.35s var(--ease-ui);
+  &:is(:hover, :focus-visible) {
+    box-shadow: 0 1.8rem 3rem -1.6rem #2a151299;
+  }
+}
+.desk {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  @media (width < 48rem) {
+    aspect-ratio: 4 / 3;
+  }
+}
+.desk-map {
+  background: radial-gradient(90% 110% at 88% -8%, #a4412a, transparent 72%), linear-gradient(200deg, #5a2a20, #2a1512 78%);
+}
+.desk-book {
+  background: radial-gradient(80% 110% at 90% -10%, #fff0d6, transparent 74%), linear-gradient(200deg, #ffcf95, #f3a45c);
+}
+.desk-hill {
+  background: radial-gradient(90% 110% at 88% -8%, #ff8a4a, transparent 72%), #cf3a1a;
+  color: #ffe3c4;
+}
+.desk-view {
+  position: absolute;
+  inset: 0;
+  perspective: 130cqw;
+  perspective-origin: 50% 10%;
+}
+
+/* A map in four folds. Folded flat, --a is 0. */
+.atlas {
+  --flat: 0.8;
+  --a: calc((1 - var(--flat)) * 82deg);
+  --u: 1cqw;
+  --wide: calc(17.6 * var(--u));
+  position: absolute;
+  top: 47.5%;
+  left: 48.5%;
+  height: calc(46.2 * var(--u));
+  transform-style: preserve-3d;
+  transform: translate(0, -50%) rotateX(46deg) rotateZ(-13deg) translate3d(calc(-2 * var(--wide) * cos(var(--a))), 0, calc(var(--wide) * sin(var(--a))));
+  transition:
+    --flat 1.5s var(--ease-scene),
+    --route 1.7s 0.9s linear;
+  [data-waiting] & {
+    --flat: 0;
+    --route: 0;
+    transition: none;
+  }
+  .thing:focus-visible & {
+    --flat: 0.96;
+    transition-duration: 0.6s;
+  }
+  @media (hover: hover) {
+    .thing:hover & {
+      --flat: 0.96;
+      transition-duration: 0.6s;
+    }
+  }
+  @media (width < 48rem) {
+    --u: 1.08cqw;
+  }
+}
+.atlas-panel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  /* A hair wider, so no gap shows at a fold. */
+  width: calc(var(--wide) + 0.6px);
+  transform-origin: 0 50%;
+  transform: translate3d(calc(var(--i) * var(--wide) * cos(var(--a))), 0, calc(-1 * var(--odd) * var(--wide) * sin(var(--a)))) rotateY(calc((1 - 2 * var(--odd)) * var(--a)));
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* Every other panel faces the sun, and the ones between lie in its shadow. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: calc(0.1 + sin(var(--a)) * 0.9);
+    background: linear-gradient(90deg, #7a4a3acc, #7a4a3a52);
+    mix-blend-mode: multiply;
+  }
+  &[data-lit]::after {
+    background: linear-gradient(90deg, #ffe9cf, #fff);
+  }
+}
+.atlas-shadow {
+  position: absolute;
+  inset: 3% auto -3% 0;
+  width: calc(4 * var(--wide) * cos(var(--a)));
+  background: #120705;
+  opacity: 0.75;
+  filter: blur(calc(1.5 * var(--u)));
+  transform: translate3d(-2.5%, 3%, calc(-1 * var(--wide) * sin(var(--a))));
+}
+.atlas-route {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--route));
+}
+.atlas-pin {
+  opacity: calc((var(--route) - var(--at)) * 14 + 0.2);
+}
+
+/* A book. Its cover swings around the back edge until it touches the desk. */
+.tome {
+  --open: 1;
+  --page: 0;
+  --u: 1cqw;
+  --wide: calc(27.5 * var(--u));
+  --thick: calc(3.4 * var(--u));
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: var(--wide);
+  height: calc(38.5 * var(--u));
+  transform-style: preserve-3d;
+  transform-origin: calc(50% - var(--open) * 50%) 50%;
+  transform: translate(calc(-50% + var(--open) * 50%), -50%) rotateX(43deg) rotateZ(calc(-24deg + var(--open) * 15deg));
+  transition:
+    --open 1.5s var(--ease-scene),
+    --page 0.9s var(--ease-scene);
+  [data-waiting] & {
+    --open: 0;
+    --page: 0;
+    transition: none;
+  }
+  .thing:focus-visible & {
+    --page: 1;
+  }
+  @media (hover: hover) {
+    .thing:hover & {
+      --page: 1;
+    }
+  }
+  /* A finger does not hover, so the page turns as soon as the book is open. */
+  @media (hover: none) {
+    .desk:not([data-waiting]) & {
+      --page: 1;
+      transition-delay: 0s, 1.3s;
+    }
+  }
+  @media (width < 48rem) {
+    --u: 1.16cqw;
+  }
+  > *,
+  .tome-page,
+  .tome-front,
+  .tome-inside {
+    position: absolute;
+    inset: 0;
+  }
+}
+.tome-shadow {
+  .tome > & {
+    inset: 2% 1% -5% calc(var(--open) * -101%);
+  }
+  background: #5e1f10;
+  opacity: 0.5;
+  filter: blur(calc(1.6 * var(--u)));
+  transform: translate(-2%, 1%);
+}
+.tome-back,
+.tome-cover {
+  .tome > & {
+    inset: -1.4% -1.8% -1.4% 0;
+  }
+}
+.tome-back {
+  background: #232d24;
+  border-radius: 0 calc(0.6 * var(--u)) calc(0.6 * var(--u)) 0;
+}
+.tome-spine {
+  .tome > & {
+    inset: -1.4% auto -1.4% 0;
+  }
+  width: var(--thick);
+  background: #232d24;
+  transform-origin: 0 50%;
+  transform: rotateY(-90deg);
+}
+.tome-side {
+  .tome > & {
+    inset: 0 auto 0 100%;
+  }
+  width: var(--thick);
+  transform-origin: 0 50%;
+  transform: rotateY(-90deg);
+  background: repeating-linear-gradient(90deg, #cfc6b4 0 1px, #f5f1e8 1px calc(0.42 * var(--u)));
+}
+.tome-foot {
+  .tome > & {
+    inset: 100% 0 auto;
+  }
+  height: var(--thick);
+  transform-origin: 50% 0;
+  transform: rotateX(90deg);
+  background: repeating-linear-gradient(180deg, #b9ae99 0 1px, #e9e2d3 1px calc(0.42 * var(--u)));
+}
+.tome-page {
+  background: linear-gradient(90deg, #24231f4d, #24231f00 11%), #f7f3ea;
+  .tome > & {
+    transform: translateZ(var(--thick));
+  }
+}
+.tome-leaf {
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  transform: translateZ(calc(var(--thick) + 0.12 * var(--u))) rotateY(calc(var(--page) * -183deg));
+  > * {
+    backface-visibility: hidden;
+  }
+}
+.tome-title {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(1.2 * var(--u));
+  padding: 0 calc(2.6 * var(--u)) calc(3 * var(--u)) calc(3.4 * var(--u));
+  color: #24231f;
+  font-size: calc(2.15 * var(--u));
+  line-height: 1.25;
+  > .subheading {
+    font-size: calc(3.3 * var(--u));
+    line-height: 1.1;
+  }
+}
+.tome-under {
+  background: linear-gradient(270deg, #24231f4d, #24231f00 11%), #f7f3ea;
+  transform: rotateY(180deg);
+}
+.tome-mark {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, (var(--page) - 0.55) * 2.3, 1));
+}
+.tome-cover {
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  /* Closed, it lies on the first page. Open, the first page can lie on it. */
+  transform: translateZ(calc(var(--thick) + (1 - var(--open)) * 0.24 * var(--u))) rotateY(calc(var(--open) * -186.5deg));
+}
+.tome-front,
+.tome-inside {
+  backface-visibility: hidden;
+  border-radius: 0 calc(0.6 * var(--u)) calc(0.6 * var(--u)) 0;
+}
+.tome-front {
+  overflow: hidden;
+  background: linear-gradient(90deg, #0000004d 0 4%, #ffffff24 4% 6%, transparent 6%), #2d3a2e;
+}
+.tome-inside {
+  transform: rotateY(180deg);
+  border-radius: calc(0.6 * var(--u)) 0 0 calc(0.6 * var(--u));
+  background: linear-gradient(270deg, #00000040, transparent 9%), #7a2e2e;
+  /* Endpapers have a pattern. Here it is made of contour lines. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #ffd9b0;
+    opacity: 0.34;
+    mask: url('/patterns/relief.svg') 0 0 / calc(38 * var(--u));
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 calc(0.7 * var(--u)) #2d3a2e;
   }
 }
 

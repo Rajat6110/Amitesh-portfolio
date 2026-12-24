@@ -73,34 +73,32 @@ test('the ring around a focused button follows its shape', async ({ page }) => {
 })
 
 test('the light fill slides from the old choice to the new one', async ({ page }) => {
+  await page.clock.install()
   await page.goto('/?scene=still', { waitUntil: 'networkidle' })
+  // From here on time only passes when the test says so, however busy the computer is.
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 2000)
   for (const [group, before, after] of [['#projects [role=group]', 'All projects', 'Products'], ['fieldset', 'AI Engineer', 'Data Analyst']] as const) {
     const chips = page.locator(group)
     const chip = (name: string) => chips.getByRole('button', { name, exact: true })
-    if ((await chip(before).getAttribute('aria-pressed')) === 'false') await chip(before).click()
+    const left = (selector = '.thumb') => chips.locator(selector).evaluate((e) => e.getBoundingClientRect().left)
+    if ((await chip(before).getAttribute('aria-pressed')) === 'false') await chip(before).dispatchEvent('click')
     await expect(chip(before).locator('.thumb')).toHaveCount(1)
-    await page.waitForTimeout(500)
-    const [from, to] = [(await chip(before).boundingBox())!, (await chip(after).boundingBox())!]
-    // Every place the fill passes on its way.
-    await chips.evaluate((root) => {
-      const places: number[] = ((window as unknown as { places: number[] }).places = [])
-      const look = () => {
-        const thumb = root.querySelector('.thumb')
-        if (thumb) places.push(thumb.getBoundingClientRect().left)
-        if (places.length < 90) requestAnimationFrame(look)
-      }
-      look()
-    })
-    await chip(after).click()
+    await page.clock.runFor(1000)
+    const from = await left()
+
+    await chip(after).dispatchEvent('click')
     await expect(chip(after).locator('.thumb')).toHaveCount(1)
     await expect(chips.locator('.thumb')).toHaveCount(1)
-    await page.waitForTimeout(700)
-    const places = await page.evaluate(() => (window as unknown as { places: number[] }).places)
-    const between = places.filter((x) => x > from.x + 20 && x < to.x - 20)
-    // It passes the places in between, in order. How many of them can be seen depends on how busy the computer is.
-    expect(between.length, group).toBeGreaterThan(0)
-    expect(between).toEqual([...between].sort((a, b) => a - b))
-    expect(Math.abs(places.at(-1)! - to.x)).toBeLessThan(3)
+    const places: number[] = []
+    for (let i = 0; i < 12; i++) {
+      await page.clock.runFor(50)
+      places.push(await left())
+    }
+    const to = await chip(after).evaluate((e) => e.getBoundingClientRect().left)
+    expect(to - from, group).toBeGreaterThan(100)
+    expect(places.filter((x) => x > from + 20 && x < to - 20).length, `${group}: ${places.map(Math.round)}`).toBeGreaterThan(2)
+    expect(places, group).toEqual([...places].sort((a, b) => a - b))
+    expect(Math.abs(places.at(-1)! - to), group).toBeLessThan(3)
   }
 })
 
