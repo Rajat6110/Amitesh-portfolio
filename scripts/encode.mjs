@@ -12,7 +12,7 @@ const fresh = (to, from) => existsSync(to) && statSync(to).mtimeMs > statSync(fr
 const only = process.argv[2]
 
 const widths = {
-  wide: [1280, 1920, 2560, 3200],
+  wide: [1280, 1920, 2560, 3200, 3840],
   tablet: [860, 1290, 1720],
   phone: [430, 750, 1080, 1290],
 }

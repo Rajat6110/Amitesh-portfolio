@@ -285,3 +285,60 @@ test('the scene takes over the first data points unseen', async ({ page }) => {
   const [taken, moved] = await Promise.all([changed(drawnByThePage, drawnByTheScene), shifted(drawnByThePage).then((picture) => changed(drawnByThePage, picture))])
   expect(taken).toBeLessThan(moved / 2)
 })
+
+const pathOf = (url: string) => new URL(url).pathname
+
+test('asks for the mountain at once, while the scripts of the page are still loading', async ({ page }) => {
+  const asked: string[] = []
+  page.on('request', (request) => asked.push(pathOf(request.url())))
+  let release = () => {}
+  const held = new Promise<void>((done) => (release = done))
+  // The scripts of the page itself. What it asks for ahead of time is not in this list.
+  const html = await (await page.request.get('/')).text()
+  const own = [...html.matchAll(/<script src="([^"]+)"/g)].map((match) => match[1]!)
+  await page.route('**/_next/static/chunks/*.js', async (route) => {
+    if (own.includes(pathOf(route.request().url()))) await held
+    await route.continue()
+  })
+  await page.goto('/?scene=live', { waitUntil: 'commit' })
+  await expect.poll(() => asked.filter((path) => path.startsWith('/terrain/')).length).toBe(1)
+  await expect.poll(() => asked.filter((path) => path.startsWith('/rock/')).length).toBe(1)
+  await expect.poll(() => asked.filter((path) => path.endsWith('.js') && !own.includes(path)).length).toBeGreaterThan(1)
+  release()
+  await expect(page.locator('html')).toHaveAttribute('data-intro', 'play', { timeout: 20_000 })
+  // Nothing was loaded for nothing, and nothing twice.
+  expect(asked.filter((path) => path.startsWith('/terrain/'))).toHaveLength(1)
+  expect(asked.filter((path) => path.startsWith('/rock/'))).toHaveLength(1)
+  const scripts = asked.filter((path) => path.endsWith('.js') && !own.includes(path) && !path.includes('worker'))
+  expect(new Set(scripts).size).toBe(scripts.length)
+})
+
+test('starts before the picture of the rock is there, and waits for it at sunrise', async ({ page }) => {
+  test.setTimeout(90_000)
+  let release = () => {}
+  const held = new Promise<void>((done) => (release = done))
+  await page.route('**/rock/night-*', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('/?scene=live')
+  await expect(page.locator('html')).toHaveAttribute('data-intro', 'play', { timeout: 20_000 })
+  release()
+  await over(page, 70_000)
+  await expect(page.locator('html')).toHaveAttribute('data-live', /night/)
+})
+
+test('goes to the home screen when the picture of the rock never comes', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.route('**/rock/night-*', (route) => route.abort())
+  await page.goto('/?scene=live')
+  await over(page, 30_000)
+  await expect(headline(page)).toBeVisible()
+})
+
+test('asks for nothing ahead of time when it does not play', async ({ page }) => {
+  for (const path of ['/personal', '/?intro=off', '/?scene=still']) {
+    await page.goto(path, { waitUntil: 'commit' })
+    expect(await page.evaluate(() => 'early' in window), path).toBe(false)
+  }
+})

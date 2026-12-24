@@ -8,7 +8,7 @@ import { cx } from '@/lib/cx'
 const frames = {
   phone: { widths: [430, 750, 1080, 1290], ratio: 0.462, fallback: 750 },
   tablet: { widths: [860, 1290, 1720], ratio: 0.75, fallback: 1290 },
-  wide: { widths: [1280, 1920, 2560, 3200], ratio: 1.6, fallback: 1920 },
+  wide: { widths: [1280, 1920, 2560, 3200, 3840], ratio: 1.6, fallback: 1920 },
 }
 type Frame = keyof typeof frames
 

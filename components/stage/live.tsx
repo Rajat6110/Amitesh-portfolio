@@ -2,13 +2,16 @@ import { createRoot, useFrame, useThree } from '@react-three/fiber'
 import { useEffect } from 'react'
 import { PerspectiveCamera, setConsoleFunction, Texture, WebGLRenderer } from 'three'
 import { cutFor, frameCamera } from '@/three/terrain/frame'
-import { files, type Detail, type Model } from '@/three/terrain/model'
-import type { Order } from '@/three/terrain/worker'
+import { afterIntro } from '@/lib/quiet'
+import { beats } from '@/motion/intro'
+import { files, type Detail } from '@/three/terrain/model'
 import { createWorld, type Painting, type World } from '@/three/terrain/world'
+import { earlyPainting } from './early'
 import { look, type Look } from './look'
 import { createPace } from './pace'
 import { density, loadPainting, paintingFor, viewOf, type Print } from './paintings'
 import { now, stage, type Live } from './stage'
+import { loadTerrain } from './terrain'
 
 type Options = {
   canvas: HTMLCanvasElement
@@ -33,7 +36,12 @@ export async function raise({ canvas, context, width, height, signal, patient, f
 
   const first: Painting = now.mode === 'personal' ? 'day' : 'night'
   const order = [first, ...(['night', 'day', 'summit'] as const).filter((name) => name !== first)]
-  const [model, picture] = await Promise.all([loadModel(detail, signal), fetchPainting(first)])
+  // The intro shows no rock before sunrise, so it can begin without the painting.
+  const opening = Boolean(document.documentElement.dataset.intro)
+  const painting = fetchPainting(first)
+  painting.catch(() => {})
+  const model = await loadTerrain(files[detail], signal)
+  if (!opening) await painting
   signal.throwIfAborted()
 
   const world = createWorld(model)
@@ -44,6 +52,8 @@ export async function raise({ canvas, context, width, height, signal, patient, f
   const fitting = (name: Painting) => held.get(name)?.cut === cutFor(viewOf(name), size.width, size.height)
   let wake = () => {}
   let draw = (_seconds = 0) => false
+  /** For how many seconds the sunrise has been waiting for its painting. */
+  let late = 0
 
   const root = createRoot(canvas)
   signal.addEventListener('abort', () => {
@@ -68,10 +78,15 @@ export async function raise({ canvas, context, width, height, signal, patient, f
         onStart={(gl, invalidate) => {
           wake = invalidate
           draw = (seconds = 0) => {
+            const { act } = now
+            // Behind the first data points nobody sees the mountain, and the intro would have to wait for that frame.
+            if (!act && document.documentElement.dataset.intro === 'dots') return false
+            const dark = act?.name === 'intro' && !fitting(first)
+            if (act?.name === 'intro') act.until = dark ? beats.sunrise : undefined
             const next = look(size.width, size.height, seconds)
             if (next?.moving) invalidate()
             // Without its painting, this view is still shown by the still picture.
-            const shown = next !== null && fitting(next.painting)
+            const shown = next !== null && (dark || fitting(next.painting))
             canvas.style.visibility = shown ? '' : 'hidden'
             if (!shown) return false
             // While things move, slow devices draw fewer pixels. The last frame is always a sharp one.
@@ -79,20 +94,21 @@ export async function raise({ canvas, context, width, height, signal, patient, f
             if (Math.abs(gl.getPixelRatio() - ratio) > 0.01) gl.setPixelRatio(ratio)
             show(world, camera, next, size, ratio)
             gl.render(world.root.parent!, camera)
-            return true
+            return shown
           }
           done(gl)
         }}
         onFrame={(seconds) => {
           if (stage.status === 'live') pace.frame(seconds)
-          if (pace.tooSlow && !patient) fail()
+          late = now.act?.until !== undefined && now.act.t >= now.act.until ? late + seconds : 0
+          if (late > 4 || (pace.tooSlow && !patient)) fail()
           else draw(seconds)
         }}
       />,
     )
   })
   const gl = await ready
-  hold(first, picture)
+  if (!opening) hold(first, await painting)
   // Shaders are prepared in the background, so the first frame does not stop the page.
   await gl.compileAsync(world.root, camera)
   signal.throwIfAborted()
@@ -112,10 +128,14 @@ export async function raise({ canvas, context, width, height, signal, patient, f
   draw()
   stage.set('live', scene)
   tell()
+  if (opening) painting.then((picture) => signal.aborted || (hold(first, picture), draw(), tell(), scene.wake())).catch(fail)
   void rest()
 
   async function fetchPainting(name: Painting) {
     const print = paintingFor(name, size.width, size.height, pixels())
+    // A scroll bar can make the page narrower than the head thought. A painting that is nearly the same size will do.
+    const early = earlyPainting(`/rock/${name}-${print.cut}-`)
+    if (early) Object.assign(print, { src: early, size: Number(early.match(/(\d+)\.avif$/)![1]) })
     return { print, bitmap: await loadPainting(print.src, signal) }
   }
 
@@ -127,8 +147,9 @@ export async function raise({ canvas, context, width, height, signal, patient, f
     held.set(name, print)
   }
 
-  /** The other two paintings follow while the page has nothing better to do. */
+  /** The other two paintings follow after the intro, while the page has nothing better to do. */
   async function rest() {
+    await afterIntro()
     for (const name of order.slice(1)) {
       await quiet()
       await load(name).catch(() => {})
@@ -192,20 +213,6 @@ function show(world: World, camera: PerspectiveCamera, { view, painting, rect, s
   camera.rotation.set(0, -pose.turn, 0)
   camera.updateMatrixWorld()
   frameCamera(camera, rect)
-}
-
-function loadModel(detail: Detail, signal: AbortSignal) {
-  const worker = new Worker(new URL('../../three/terrain/worker.ts', import.meta.url), { type: 'module' })
-  signal.addEventListener('abort', () => worker.terminate())
-  return new Promise<Model>((done, fail) => {
-    worker.onerror = (event) => fail(new Error(event.message || 'The terrain could not be built'))
-    worker.onmessage = ({ data }: MessageEvent<{ model?: Model; error?: string }>) => {
-      worker.terminate()
-      if (data.model) done(data.model)
-      else fail(new Error(data.error))
-    }
-    worker.postMessage({ url: new URL(files[detail], window.location.origin).href, detail } satisfies Order)
-  })
 }
 
 /** Waits for a moment when the page has nothing better to do. */

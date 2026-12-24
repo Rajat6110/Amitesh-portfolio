@@ -1,12 +1,13 @@
 import { cutFor, viewRect, type Cut, type DesignRect, type View } from '@/three/terrain/frame'
 import scene from '@/three/terrain/scene.json'
 import type { Painting } from '@/three/terrain/world'
+import { mostPixels, takeEarly } from './early'
 
 export const viewOf = (name: Painting): View => (name === 'summit' ? 'summit' : 'home')
 
-/** Pixels to draw for every CSS pixel. More than two, or more than a sharp laptop screen has, is work nobody sees. */
+/** Pixels to draw for every CSS pixel. Up to 4K, that is every pixel of the screen. */
 export function density(width: number, height: number, screen: number) {
-  return Math.min(screen, 2, Math.sqrt(6_500_000 / (width * height)))
+  return Math.min(screen, 2, Math.sqrt(mostPixels / (width * height)))
 }
 
 export type Print = { src: string; size: number; cut: Cut; part: DesignRect }
@@ -24,7 +25,7 @@ export function paintingFor(name: Painting, width: number, height: number, pixel
 
 /** Decodes a painting away from the main thread, ready for the graphics card. */
 export async function loadPainting(src: string, signal: AbortSignal) {
-  const file = await fetch(src, { signal })
+  const file = await (takeEarly(src) ?? fetch(src, { signal }))
   if (!file.ok) throw new Error(`${src}: ${file.status}`)
   return createImageBitmap(await file.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })
 }

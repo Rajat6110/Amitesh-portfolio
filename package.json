@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/ahead.mjs",
     "typecheck": "tsc --noEmit",
     "preview": "node scripts/serve.mjs out 4173",
     "test": "vitest run",
@@ -16,7 +16,7 @@
     "photo": "node scripts/pictures.ts photo",
     "screenshot": "node scripts/pictures.ts screenshot",
     "share": "node scripts/share.mjs",
-    "build:tests": "SITE_FOLDER=.cache/site-published NEXT_PUBLIC_SITE_URL=http://localhost:4174 next build && SITE_FOLDER=.cache/site-samples NEXT_PUBLIC_SHOW_SAMPLES=true NEXT_PUBLIC_INTRO=off next build"
+    "build:tests": "SITE_FOLDER=.cache/site-published NEXT_PUBLIC_SITE_URL=http://localhost:4174 next build && node scripts/ahead.mjs .cache/site-published && SITE_FOLDER=.cache/site-samples NEXT_PUBLIC_SHOW_SAMPLES=true NEXT_PUBLIC_INTRO=off next build"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

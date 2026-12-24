@@ -5,6 +5,13 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { whenQuiet } from '@/lib/quiet'
 import { stage } from './stage'
 import { onCalm, openContext, sceneWish } from './support'
+import { startTerrain } from './terrain'
+
+// The intro is played on the mountain. Its parts are already on their way, so work on them starts before the page is ready.
+if (typeof document !== 'undefined' && document.documentElement.dataset.intro) {
+  void import('./live').catch(() => {})
+  startTerrain()
+}
 
 /**
  * The one canvas behind every page. Sections marked with data-window are see-through and show it.

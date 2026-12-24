@@ -71,7 +71,7 @@ export function look(width: number, height: number, passedTime: number): Look | 
 
   if (now.act) {
     const { act } = now
-    act.t += seconds
+    act.t = Math.min(act.t + seconds, act.until ?? Infinity)
     act.onFrame?.(Math.min(act.t, actLength[act.name]))
     if (act.t >= actLength[act.name] && now.act === act) {
       now.act = null

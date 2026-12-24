@@ -6,7 +6,7 @@ import { restingState } from '../../three/terrain/states.ts'
 import { openStage } from './stage.mjs'
 
 /** Width in pixels, and how many of them make one CSS pixel on a screen like this. */
-const sizes = { wide: [3200, 2], tablet: [1720, 2], phone: [1290, 3] }
+const sizes = { wide: [3840, 2.4], tablet: [1720, 2], phone: [1290, 3] }
 
 function shot(view, mode, cut) {
   const { until, ...rect } = scene.cuts[view][cut]

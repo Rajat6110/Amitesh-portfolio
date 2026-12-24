@@ -118,7 +118,8 @@ role chosen, and `/?scene=still` keeps the still pictures.
 npm run build
 ```
 
-This writes the whole site to `out/` as plain files, so any web host can serve it. `npm run preview` shows that folder at
+This writes the whole site to `out/` as plain files, so any web host can serve it. Use this command and not `next build` alone:
+its last step, `scripts/ahead.mjs`, lets the home page load the intro at once. `npm run preview` shows that folder at
 <http://localhost:4173>.
 
 - **Render:** new static site from this repository, build command `npm ci && npm run build`, publish directory `out`. It
@@ -134,7 +135,7 @@ This writes the whole site to `out/` as plain files, so any web host can serve i
 |---|---|
 | `npm run typecheck` | That the code and the content fit together |
 | `npm test` | Content, the shape of the mountain, scenes and timing. Takes a few seconds |
-| `npm run test:browser` | The built site in a real browser: widths from 320 to 2560 pixels, keyboard, contrast, less motion, the switch and the intro. Needs the same browser |
+| `npm run test:browser` | The built site in a real browser: widths from 320 to 3840 pixels, keyboard, contrast, less motion, the switch and the intro. Needs the same browser |
 
 ## How it is put together
 
