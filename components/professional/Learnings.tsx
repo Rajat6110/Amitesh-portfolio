@@ -55,9 +55,10 @@ export function Learnings() {
             ))}
           </div>
 
+          {/* From a tablet on, everything is placed inside the list. The rows have no box of their own, or the last one would lie on top of the others. */}
           <ol className="relative">
             {rows.map((row, i) => (
-              <li key={row.id} data-row={row.id} className="border-t border-line md:absolute md:inset-0 md:border-0">
+              <li key={row.id} data-row={row.id} className="border-t border-line md:border-0">
                 {/* The line that ties the row to its layer. */}
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-y-0 left-0 core-tie hidden h-full w-11 md:block">
                   <path d={`M0 ${row.middle}L100 ${rowAt(i)}`} vectorEffect="non-scaling-stroke" className="core-line" />
