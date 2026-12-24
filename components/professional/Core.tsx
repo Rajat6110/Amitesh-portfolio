@@ -1,13 +1,13 @@
 'use client'
 
-import { useRef, type ReactNode } from 'react'
+import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { pullApart } from '@/motion/scroll/core'
 import { dial } from '@/motion/scroll/dial'
 import { useScenes } from '@/motion/scroll/scenes'
 import { closed } from '@/three/core/layout'
 
 /** The core sample and its rows. Scrolling pulls the layers apart, and each row is tied to its layer once that is in place. */
-export function Core({ className, children }: { className?: string; children: ReactNode }) {
+export function Core({ className, ratio, children }: { className?: string; /** The shape of the picture: its width for a height of 1. */ ratio: number; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
 
   useScenes(() => {
@@ -44,7 +44,7 @@ export function Core({ className, children }: { className?: string; children: Re
   }, [])
 
   return (
-    <div ref={root} className={className}>
+    <div ref={root} className={className} style={{ '--ratio': ratio } as CSSProperties}>
       {children}
     </div>
   )

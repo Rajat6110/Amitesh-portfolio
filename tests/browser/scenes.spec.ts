@@ -84,20 +84,26 @@ test.describe('on a laptop', () => {
     await expect(page.locator('#learnings-title')).toBeInViewport()
   })
 
-  test('the link to My learnings leads to the whole core, fully open, with every row in sight', async ({ page }) => {
-    await open(page)
-    await page.locator('body > header nav').getByRole('link', { name: 'My learnings', exact: true }).click()
-    await expect.poll(() => page.locator('[data-core] [data-layer]').evaluateAll((all) => all.map((e) => (e as HTMLElement).style.transform))).toEqual(['', '', '', '', ''])
-    const core = (await page.locator('[data-core]').boundingBox())!
-    expect(core.y).toBeGreaterThan(0)
-    expect(core.y + core.height).toBeLessThanOrEqual(900)
-    const corner = (await page.locator('body > header').getByRole('link', { name: 'Personal', exact: true }).boundingBox())!
-    for (const row of await page.locator('[data-row] a > *').all()) {
-      const box = (await row.boundingBox())!
-      expect(box.y).toBeGreaterThan(corner.y + corner.height)
-      expect(box.y + box.height).toBeLessThan(900)
-    }
-  })
+  // A 13-inch and a 15-inch laptop, a large screen, and windows that leave little height.
+  for (const [width, height] of [[1440, 900], [1440, 789], [1280, 800], [1280, 720], [1280, 633], [1366, 657], [1536, 730], [1600, 900], [1920, 945]] as const)
+    test(`the link to My learnings leads to the whole core, fully open, with every row in sight, at ${width} by ${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await open(page)
+      await page.locator('body > header nav').getByRole('link', { name: 'My learnings', exact: true }).click()
+      await expect.poll(() => page.locator('[data-core] [data-layer]').evaluateAll((all) => all.map((e) => (e as HTMLElement).style.transform))).toEqual(['', '', '', '', ''])
+      await expect.poll(async () => (await page.locator('[data-core]').boundingBox())!.y).toBeLessThan(60)
+      const core = (await page.locator('[data-core]').boundingBox())!
+      expect(core.y).toBeGreaterThan(0)
+      expect(core.y + core.height).toBeLessThanOrEqual(height)
+      const corner = (await page.locator('body > header').getByRole('link', { name: 'Personal', exact: true }).boundingBox())!
+      let last = corner.y + corner.height
+      for (const row of await page.locator('[data-row] a').all()) {
+        const [first, , end] = await Promise.all((await row.locator('> *').all()).map((part) => part.boundingBox()))
+        expect(first!.y).toBeGreaterThan(last)
+        last = end!.y + end!.height
+      }
+      expect(last).toBeLessThan(height)
+    })
 
   test('camps open when the trail reaches them', async ({ page }) => {
     await open(page)

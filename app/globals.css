@@ -522,6 +522,17 @@
 /* ---------- core sample ---------- */
 
 @layer components {
+  /* The width at which the whole core fits on the screen. --ratio is the shape of its picture. */
+  .core {
+    --whole: max(17rem, calc((100svh - 3.5rem) * var(--ratio)));
+  }
+  /* Beside a small core, the rows move closer together. */
+  .core-topics {
+    @media (width >= 48rem) {
+      font-size: clamp(0.9375rem, var(--whole) * 0.045, 1rem);
+      line-height: 1.45;
+    }
+  }
   [data-layer] {
     transition:
       opacity 0.2s var(--ease-ui),
