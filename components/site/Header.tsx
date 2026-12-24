@@ -2,11 +2,12 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { profile } from '@/content/profile'
 import { ButtonLink } from '@/components/ui/Button'
 import { cx } from '@/lib/cx'
 import { currentSection, useScroll } from '@/lib/scroll'
+import { css } from '@/motion/easing'
 import { ModeSwitch } from './ModeSwitch'
 import { modeOf, professionalNav, type NavLink } from './nav'
 import { SectionLink } from './SectionLink'
@@ -28,6 +29,8 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
   const [onCream, setOnCream] = useState(false)
   const last = useRef(0)
   const menu = useRef<HTMLDialogElement>(null)
+  /** Where the line under the current section was last. */
+  const line = useRef<DOMRect | null>(null)
 
   useScroll((y) => {
     const moved = y - last.current
@@ -39,6 +42,11 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
     setOnCream(personal && isOnCream())
     setSection(path === '/' || personal ? currentSection(links.map((l) => l.id)) : null)
   })
+
+  // At the top of a page nothing is marked, so the next line starts anew.
+  useLayoutEffect(() => {
+    if (!section) line.current = null
+  }, [section])
 
   const hidden = look === 'slim'
 
@@ -102,13 +110,10 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
                   id={link.id}
                   here={path}
                   aria-current={current ? 'true' : undefined}
-                  className={cx(
-                    'relative py-2 after:absolute after:inset-x-0 after:bottom-0.5 after:h-0.5 after:bg-current after:transition-transform after:duration-200 after:ease-ui',
-                    current ? 'after:scale-x-100' : 'after:scale-x-0 hover:after:scale-x-100',
-                    current && !personal && 'after:bg-accent',
-                  )}
+                  className={cx('relative py-2', !current && 'after:absolute after:inset-x-0 after:bottom-0.5 after:h-0.5 after:scale-x-0 after:bg-current after:transition-transform after:duration-200 after:ease-ui hover:after:scale-x-100')}
                 >
                   {link.label}
+                  {current && <Marker last={line} className={personal ? 'bg-current' : 'bg-accent'} />}
                 </SectionLink>
               )
             })}
@@ -184,6 +189,25 @@ export function Header({ personalNav }: { personalNav: NavLink[] }) {
       </dialog>
     </header>
   )
+}
+
+/** The line under the current section. It slides over from the section before. */
+function Marker({ last, className }: { last: RefObject<DOMRect | null>; className: string }) {
+  const line = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const element = line.current!
+    const before = last.current
+    const now = element.getBoundingClientRect()
+    if (now.width && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const from = before?.width ? `translateX(${before.left - now.left}px) scaleX(${before.width / now.width})` : 'scaleX(0)'
+      element.animate({ transform: [from, 'none'] }, { duration: before?.width ? 450 : 250, easing: css(before?.width ? 'scene' : 'ui') })
+    }
+    // It is measured again when it leaves, because the window can have a new size by then.
+    return () => {
+      last.current = element.getBoundingClientRect()
+    }
+  }, [last])
+  return <i ref={line} data-marker aria-hidden className={cx('absolute inset-x-0 bottom-0.5 h-0.5 origin-left', className)} />
 }
 
 /** Some sections leave room for the full header at their top, from the width in `data-rest` up. There, links lead to the very top. */

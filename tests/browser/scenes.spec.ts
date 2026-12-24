@@ -157,7 +157,8 @@ test.describe('on a laptop', () => {
 
   test('the switch copies a pinned scene exactly as it was', async ({ page }) => {
     await open(page)
-    for (const [selector, screens] of [[first, 0.5], ['#learnings', 0.3], ['#experience', 0.9]] as const) {
+    // The last one is a title that is only half lit.
+    for (const [selector, screens] of [[first, 0.5], ['#learnings', 0.3], ['#experience', 0.9], ['#about-title', -0.82]] as const) {
       await scrollTo(page, selector, screens)
       // Until the scene has caught up and the totals have been counted.
       await page.waitForTimeout(1300)
@@ -167,7 +168,7 @@ test.describe('on a laptop', () => {
           const ghost = document.querySelector('[data-ghost]')
           if (!ghost) return
           watch.disconnect()
-          for (const move of document.getAnimations()) if (ghost.contains((move.effect as KeyframeEffect).target)) move.pause()
+          for (const move of document.getAnimations()) if (move.timeline === document.timeline && ghost.contains((move.effect as KeyframeEffect).target)) move.pause()
         }).observe(document.body, { childList: true, subtree: true })
       })
       await page.locator('body > header').getByRole('link', { name: 'Personal', exact: true }).click()

@@ -12,7 +12,7 @@ import { dial } from '@/motion/scroll/dial'
 import { glideTo } from '@/motion/scroll/glide'
 import { useScenes } from '@/motion/scroll/scenes'
 import { thread } from '@/motion/scroll/thread'
-import { ahead, backHill, frontHill, ground, middleHill, walked } from './ridges'
+import { ahead, backHill, backRidge, frontHill, ground, middleHill, middleRidge, walked } from './ridges'
 
 /** Where the tents stand, from the first camp to the latest. */
 const spots = camps.map((_, i) => 210 + (i * (1130 - 210)) / (camps.length - 1))
@@ -23,7 +23,7 @@ const way = climb({ spots, start: -10, arrive: 0.23 })
 export function Experience() {
   return (
     <section id="experience" tabIndex={-1} aria-labelledby="experience-title" className="melt settle relative bg-[#141414] [--melt:#101011] [--settle:#0e0e0f] max-lg:contours max-lg:isolate lg:before:z-[1] lg:before:h-20 lg:after:hidden pin-lg:h-[280svh]">
-      <div data-pinned className="relative pin-lg:sticky pin-lg:top-0 pin-lg:h-svh pin-lg:overflow-hidden">
+      <div data-pinned className="relative pin-lg:sticky pin-lg:top-0 pin-lg:h-svh pin-lg:overflow-clip">
         {/* Only the words themselves take the pointer, so the camps beside them can be pressed. */}
         <div className="wrap pt-24 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-[8%] lg:z-10 lg:pt-0 lg:*:pointer-events-auto lg:*:w-fit pin-lg:top-[max(8%,5rem)]">
           <SectionTitle id="experience-title">{experience.title}</SectionTitle>
@@ -112,7 +112,7 @@ function Scene() {
       <div className="relative aspect-[16/10] max-h-[75rem] w-full pin-lg:aspect-auto pin-lg:h-[88%] pin-lg:max-h-none pin-low:h-[80%]">
         <Slope arrived={open === latest} />
         <i data-climb="light" aria-hidden className="climb-light absolute -ml-[5px] -mt-[5px] size-2.5 rounded-full opacity-0" />
-        <p className={cx('next-camp absolute right-[3.4%] top-[23.4%] strong-label text-[1.1875rem] transition-opacity duration-200', open !== latest && 'opacity-0')}>{experience.next}</p>
+        <p className={cx('next-camp absolute right-[3.4%] top-[34.5%] strong-label text-[1.1875rem] transition-opacity duration-200', open !== latest && 'opacity-0')}>{experience.next}</p>
 
         <ol>
           {camps.map((c, i) => {
@@ -240,6 +240,7 @@ const sheet = { viewBox: '0 0 1600 1000', preserveAspectRatio: 'none', className
 
 function Slope({ arrived }: { arrived: boolean }) {
   const here = spots[latest]!
+  const rim = { fill: 'none', stroke: 'url(#rim)', strokeWidth: 1.6, strokeLinejoin: 'round', vectorEffect: 'non-scaling-stroke' } as const
   const dotted = { fill: 'none', stroke: '#d9d7d5', strokeWidth: 2.4, strokeDasharray: '0.1 8', strokeLinecap: 'round', vectorEffect: 'non-scaling-stroke' } as const
   return (
     <>
@@ -250,13 +251,15 @@ function Slope({ arrived }: { arrived: boolean }) {
             <stop offset="0.5" stopColor="#201f1f" />
             <stop offset="1" stopColor="#3b3938" />
           </linearGradient>
-          <linearGradient id="dusk" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0.3" stopColor="#131212" />
-            <stop offset="0.5" stopColor="#201f1f" />
-            <stop offset="0.76" stopColor="#363535" />
-            <stop offset="0.79" stopColor="#443a36" />
-            <stop offset="1" stopColor="#ff7a33" />
-          </linearGradient>
+          {/* The sun is about to come up behind the last ridge. */}
+          <radialGradient id="dusk" cx="1560" cy="250" r="900" gradientUnits="userSpaceOnUse" gradientTransform="matrix(1 0 0 0.5 0 125)">
+            <stop offset="0" stopColor="#ffb06b" />
+            <stop offset="0.1" stopColor="#ff8a45" />
+            <stop offset="0.26" stopColor="#d9622a" stopOpacity="0.86" />
+            <stop offset="0.5" stopColor="#8a4326" stopOpacity="0.55" />
+            <stop offset="0.76" stopColor="#4d312a" stopOpacity="0.28" />
+            <stop offset="1" stopColor="#2a2524" stopOpacity="0" />
+          </radialGradient>
         </defs>
         <rect width="1600" height="1000" fill="url(#night)" />
         <rect width="1600" height="1000" fill="url(#dusk)" className="sun" />
@@ -264,26 +267,37 @@ function Slope({ arrived }: { arrived: boolean }) {
       <svg {...sheet}>
         <defs>
           <linearGradient id="hill-back" x1="0" y1="200" x2="0" y2="800" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#403d3d" />
-            <stop offset="1" stopColor="#343232" />
+            <stop offset="0" stopColor="#2f2c2c" />
+            <stop offset="0.55" stopColor="#403b39" />
+            <stop offset="1" stopColor="#403b39" />
           </linearGradient>
           <linearGradient id="hill-middle" x1="0" y1="210" x2="0" y2="860" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#3f3c3c" />
-            <stop offset="1" stopColor="#393838" />
+            <stop offset="0" stopColor="#252323" />
+            <stop offset="0.6" stopColor="#353130" />
+            <stop offset="1" stopColor="#393432" />
           </linearGradient>
           <linearGradient id="hill-front" x1="0" y1="280" x2="0" y2="1000" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#2f2e2e" />
-            <stop offset="0.55" stopColor="#1c1c1c" />
+            <stop offset="0" stopColor="#1e1c1c" />
+            <stop offset="0.55" stopColor="#151515" />
             <stop offset="1" stopColor="#0e0e0f" />
           </linearGradient>
-          <linearGradient id="near-sun" x1="900" y1="0" x2="1600" y2="0" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#ff7a33" stopOpacity="0" />
-            <stop offset="1" stopColor="#ff7a33" stopOpacity="0.2" />
+          {/* Haze in the valleys takes on the colour of the sun. */}
+          <radialGradient id="near-sun" cx="1600" cy="330" r="760" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#ff7a33" stopOpacity="0.34" />
+            <stop offset="1" stopColor="#ff7a33" stopOpacity="0" />
+          </radialGradient>
+          {/* The edge of a hill in front of the light. */}
+          <linearGradient id="rim" x1="380" y1="0" x2="1600" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#ffb98a" stopOpacity="0" />
+            <stop offset="0.55" stopColor="#ffb98a" stopOpacity="0.4" />
+            <stop offset="1" stopColor="#ffd9b8" stopOpacity="1" />
           </linearGradient>
         </defs>
         <path d={backHill} fill="url(#hill-back)" />
         <path d={backHill} fill="url(#near-sun)" className="sun" />
+        <path data-rim d={backRidge} {...rim} className="sun" />
         <path d={middleHill} fill="url(#hill-middle)" />
+        <path data-rim d={middleRidge} {...rim} className="sun" />
         <path d={frontHill} fill="url(#hill-front)" />
         <path d={walked(here)} {...dotted} />
       </svg>
