@@ -30,7 +30,9 @@ const personalNav: NavLink[] = [
   visible(books).length > 0 && { label: 'Books', id: 'books', page: '/personal' as const },
   visible(articles).length > 0 && { label: 'Writing', id: 'writing', page: '/personal' as const },
   visible(treks).length > 0 && { label: 'Treks', id: 'treks', page: '/personal' as const },
-  { label: visible(hobbies).length > 0 ? 'Other hobbies' : 'Side projects', id: 'hobbies', page: '/personal' as const },
+  visible(hobbies).length > 0 && { label: 'Other hobbies', id: 'hobbies', page: '/personal' as const },
+  // Next to all the others there is only room for it in the menu.
+  { label: 'Side projects', id: 'side-projects', page: '/personal' as const, menuOnly: [books, articles, treks, hobbies].some((entries: { sample?: true }[]) => visible(entries).length > 0) },
 ].filter((link) => link !== false)
 
 export default function Layout({ children }: { children: ReactNode }) {

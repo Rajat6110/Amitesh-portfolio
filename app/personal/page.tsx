@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next'
 import { Books } from '@/components/personal/Books'
 import { Footer } from '@/components/personal/Footer'
-import { Hobbies, SideProjects } from '@/components/personal/Hobbies'
+import { Hobbies } from '@/components/personal/Hobbies'
 import { Home } from '@/components/personal/Home'
+import { SideProjects } from '@/components/personal/SideProjects'
 import { Treks } from '@/components/personal/Treks'
 import { Writing } from '@/components/personal/Writing'
 import { articles } from '@/content/articles'
@@ -32,14 +33,19 @@ export default function Personal() {
         <Home />
         {shelf.length > 0 && <Books books={shelf} />}
         {desk.length > 0 && <Writing articles={desk} />}
-        {log.length > 0 ? (
+        {log.length > 0 && (
           <Treks treks={log}>
             <Hobbies hobbies={rest} />
-            <SideProjects />
           </Treks>
-        ) : (
-          <SideProjects alone />
         )}
+        {log.length === 0 && rest.length > 0 && (
+          <section data-cream aria-label="Hobbies" className="bg-cream">
+            <div className="wrap pb-4 pt-10">
+              <Hobbies hobbies={rest} />
+            </div>
+          </section>
+        )}
+        <SideProjects />
       </main>
       <Footer />
     </div>

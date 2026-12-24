@@ -1,6 +1,7 @@
-import Link from 'next/link'
+import { ButtonLink } from '@/components/ui/Button'
 import { profile } from '@/content/profile'
 
+/** The dark end of a light page, and the way back to the dark one. */
 export function Footer() {
   const links = [
     { label: 'Email', href: `mailto:${profile.email}` },
@@ -8,17 +9,15 @@ export function Footer() {
     { label: 'LinkedIn', href: profile.linkedin.href },
   ]
   return (
-    <footer className="bg-ink text-cream">
-      <div className="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-2 py-8 [--focus:#ffc79c]">
-        <Link href="/" className="flex min-h-11 items-center font-semibold underline decoration-[#ff7a33] underline-offset-[6px]">
-          Back to work
-        </Link>
-        <ul className="flex flex-wrap gap-x-7">
+    <footer data-mode="professional" className="bg-ink text-cream">
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-5 py-10">
+        <ButtonLink href="/">Back to work</ButtonLink>
+        <ul className="flex flex-wrap gap-2.5">
           {links.map((link) => (
             <li key={link.label}>
-              <a href={link.href} className="flex min-h-11 items-center underline-offset-4 hover:underline">
+              <ButtonLink href={link.href} look="glass" size="small">
                 {link.label}
-              </a>
+              </ButtonLink>
             </li>
           ))}
         </ul>

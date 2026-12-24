@@ -6,7 +6,7 @@ export interface NavLink {
   id: string
   page: '/' | '/personal'
   /** Left out of the bar on wide screens, where it would crowd the others. */
-  menuOnly?: true
+  menuOnly?: boolean
 }
 
 export const professionalNav: NavLink[] = [

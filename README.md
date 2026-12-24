@@ -39,7 +39,7 @@ Every word on the site lives in `content/`. You never have to touch a component 
 | Books | `books.ts` | See [Books, articles, treks and hobbies](#books-articles-treks-and-hobbies) |
 | Articles | `articles.ts` | `status` is Idea, Drafting or Published. Add `href` once it is out |
 | Treks | `treks.ts` | `at` is the place of the pin on the map, in percent across and down |
-| Hobbies and side projects | `hobbies.ts` | |
+| Hobbies and side projects | `hobbies.ts` | A side project can bring a thing for the desk: `object: 'map'` or `'book'`. Without one it gets a hill of its own |
 
 Your editor underlines anything that is missing or misspelt. `npm test` finds the rest, such as a role that features
 a project that does not exist.
