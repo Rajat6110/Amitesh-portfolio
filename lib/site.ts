@@ -1,8 +1,11 @@
 /**
  * Set NEXT_PUBLIC_SITE_URL to the final address, for example https://amitesh.dev. Shared links, their pictures and
- * search engines need it. Vercel tells its own address, so there it is only needed for a domain of your own.
+ * search engines need it. Render and Vercel tell their own address, so there it is only needed for a domain of your own.
  */
-const address = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
+const address =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.RENDER_EXTERNAL_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
 export const knowsAddress = Boolean(address)
 export const siteUrl = (address || 'http://localhost:3000').replace(/\/+$/, '')
 
