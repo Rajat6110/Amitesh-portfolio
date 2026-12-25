@@ -25,6 +25,9 @@ type Options = {
   fail: () => void
 }
 
+/** The most the graphics card has to draw in every frame of the intro. */
+const introPixels = 6_500_000
+
 // React Three Fiber uses an older part of three.js, which would print a note about that on every visit.
 setConsoleFunction((type, message, ...rest) => message.includes('THREE.Clock') || console[type](message, ...rest))
 
@@ -80,7 +83,7 @@ export async function raise({ canvas, context, width, height, signal, patient, f
           draw = (seconds = 0) => {
             const { act } = now
             // Behind the first data points nobody sees the mountain, and the intro would have to wait for that frame.
-            if (!act && document.documentElement.dataset.intro === 'dots') return false
+            if (!act && document.documentElement.dataset.intro) return false
             const dark = act?.name === 'intro' && !fitting(first)
             if (act?.name === 'intro') act.until = dark ? beats.sunrise : undefined
             const next = look(size.width, size.height, seconds)
@@ -90,7 +93,8 @@ export async function raise({ canvas, context, width, height, signal, patient, f
             canvas.style.visibility = shown ? '' : 'hidden'
             if (!shown) return false
             // While things move, slow devices draw fewer pixels. The last frame is always a sharp one.
-            const ratio = pixels() * (next.moving ? pace.scale : 1)
+            const full = act?.name === 'intro' ? Math.min(pixels(), Math.sqrt(introPixels / (size.width * size.height))) : pixels()
+            const ratio = full * (next.moving ? pace.scale : 1)
             if (Math.abs(gl.getPixelRatio() - ratio) > 0.01) gl.setPixelRatio(ratio)
             show(world, camera, next, size, ratio)
             gl.render(world.root.parent!, camera)
@@ -111,6 +115,8 @@ export async function raise({ canvas, context, width, height, signal, patient, f
   if (!opening) hold(first, await painting)
   // Shaders are prepared in the background, so the first frame does not stop the page.
   await gl.compileAsync(world.root, camera)
+  // Too late for the intro: it has begun without this scene, and must not stutter now.
+  if (document.documentElement.dataset.intro && document.documentElement.dataset.intro !== 'dots') await afterIntro()
   signal.throwIfAborted()
 
   const scene: Live = {

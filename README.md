@@ -155,6 +155,8 @@ tests/        unit/ and browser/
 - Text and buttons load first. The live mountain follows and takes over from a still picture without a jump. Without a
   graphics card, or if anything goes wrong, the still picture stays.
 - Pinned scenes use `position: sticky`. The page never moves on its own, and scrolling always belongs to the visitor.
+- Without a working graphics card, or when the 3D scene is late or gives up, the intro is drawn on a plain canvas instead
+  (`components/stage/sketch.ts`), so it always plays.
 - With "reduce motion" switched on, every scene shows its last picture, the intro is skipped and the switch is a short fade.
 - The mountain is made by the scripts in `scripts/terrain`, painted by `scripts/stills` and packed by
   `scripts/encode.mjs`. You only need them for a different mountain.

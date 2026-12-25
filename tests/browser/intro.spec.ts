@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Route } from '@playwright/test'
 import { roles } from '../../content/roles'
 import { published } from '../../playwright.config'
 import { changed, difference, shifted } from './pictures'
@@ -199,13 +199,71 @@ test('Skip works before the scripts of the page have loaded', async ({ page }) =
   await expect(headline(page)).toBeVisible()
 })
 
-test('goes home when the 3D scene takes too long', async ({ page }) => {
+test('goes home when the shape of the mountain never arrives', async ({ page }) => {
   await page.route('**/terrain/**', () => {})
   await page.goto('/?scene=live', { waitUntil: 'commit' })
   await expect(page.locator('html')).toHaveAttribute('data-intro', 'dots')
   await page.waitForTimeout(2500)
   await expect(page.locator('html')).toHaveAttribute('data-intro', 'dots')
-  await over(page, 4000)
+  await over(page, 6000)
+})
+
+/** The code of the 3D scene, by the only words that nobody else has. */
+const holdScene = (page: Page, answer: (route: Route) => unknown) =>
+  page.route('**/_next/static/chunks/*.js', async (route) => {
+    const response = await route.fetch()
+    const body = await response.text()
+    if (body.includes('THREE.Clock')) return answer(route)
+    await route.fulfill({ response, body })
+  })
+
+const phases = (page: Page) => recorded(page).then((frames) => [...new Set(frames.map((f) => f.phase))])
+/** Every role and the name have been on the screen, and nothing is left behind. */
+async function toldEverything(page: Page) {
+  await over(page, 40_000)
+  expect(await phases(page)).toEqual(['dots', 'play', 'land'])
+  const last = (await recorded(page)).filter((f) => f.phase === 'play').at(-1)!
+  expect(last.labels.every(Boolean)).toBe(true)
+  expect(last.name).not.toBeNull()
+  await expect(skip(page)).toHaveCount(0)
+  await expect(page.locator('[data-sketch]')).toHaveCount(0)
+  expect(await leftovers(page)).toEqual([])
+}
+
+for (const [screen, width, height] of [['laptop', 1280, 720], ['phone', 390, 844]] as const)
+  test(`plays without a graphics card on a ${screen}`, async ({ page }) => {
+    test.setTimeout(60_000)
+    await page.setViewportSize({ width, height })
+    await record(page)
+    // Without ?scene=live, this browser counts as a computer that has none.
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('data-intro', 'play', { timeout: 5000 })
+    await expect(page.locator('[data-sketch]')).toBeVisible()
+    await toldEverything(page)
+    await expect(page.locator('[data-still=night] img')).toBeVisible()
+  })
+
+test('plays when the 3D code cannot be loaded, and when it takes too long', async ({ page }) => {
+  test.setTimeout(60_000)
+  await record(page)
+  await holdScene(page, (route) => route.abort())
+  await page.goto('/?scene=live')
+  await toldEverything(page)
+  await page.unrouteAll({ behavior: 'ignoreErrors' })
+  await holdScene(page, () => {})
+  await page.reload({ waitUntil: 'commit' })
+  await toldEverything(page)
+})
+
+test('goes on when the graphics card gives up in the middle', async ({ page }) => {
+  test.setTimeout(60_000)
+  await record(page)
+  await page.goto('/?scene=live')
+  await expect(page.locator('html')).toHaveAttribute('data-intro', 'play', { timeout: 20_000 })
+  await page.waitForTimeout(1500)
+  await page.locator('.stage canvas').evaluate((canvas: HTMLCanvasElement) => canvas.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext())
+  await expect(page.locator('[data-sketch]')).toBeVisible()
+  await toldEverything(page)
 })
 
 test('goes home at once on a computer that cannot draw it', async ({ page }) => {
