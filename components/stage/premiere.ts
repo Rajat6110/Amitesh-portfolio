@@ -3,11 +3,16 @@ import { beats, introAt } from '@/motion/intro'
 import { arrival, flight, pitchCamps, reachedAt, travelled, type Point, type Title } from '@/motion/titles'
 import { cutFor, project, viewRect } from '@/three/terrain/frame'
 import { trailAt } from '@/three/terrain/geometry'
+import { createSketch, type Sketch } from './sketch'
 import { stage } from './stage'
-import { onCalm } from './support'
+import { onCalm, sceneWish } from './support'
+import { forgetTerrain, introTerrain } from './terrain'
+import type { Model } from '@/three/terrain/model'
 
-/** How long the first data points wait for the mountain before the visit goes on without it. */
-const patience = 4000
+/** How long the first data points wait for the graphics card before the intro is drawn without it. */
+const patience = 1800
+/** How long they wait for the shape of the mountain, which nothing can be drawn without. */
+const limit = 6000
 
 const all = (selector: string, parent: ParentNode = document) => [...parent.querySelectorAll<HTMLElement>(selector)]
 
@@ -41,9 +46,17 @@ export function perform(root: HTMLElement, done: () => void) {
   /** Everything on the page that is moved or faded for a moment. */
   const borrowed: HTMLElement[] = []
 
+  /** The moment that is on screen. */
+  let time = 0
+  let sketch: Sketch | null = null
+  let model: Model | null = null
+  let lost = !introTerrain()
+  introTerrain()?.then((built) => (model = built), () => (lost = true))
+
   /** The page is itself again. */
   function release() {
     control.abort()
+    forgetTerrain()
     delete window.skipIntro
     delete html.dataset.intro
     history.scrollRestoration = 'auto'
@@ -63,7 +76,7 @@ export function perform(root: HTMLElement, done: () => void) {
       stage.rest()
       return finish()
     }
-    const picture = html.dataset.intro === 'play' ? stage.copy() : null
+    const picture = html.dataset.intro === 'play' && !sketch ? stage.copy() : null
     if (picture) {
       picture.className = 'absolute inset-0 size-full'
       root.prepend(picture)
@@ -94,7 +107,7 @@ export function perform(root: HTMLElement, done: () => void) {
     let started = false
     const start = () => {
       if (signal.aborted || started) return
-      if (stage.status === 'still') return leave()
+      if (sceneWish() === 'still') return leave()
       if (stage.status !== 'live' || !blinked) return
       started = true
       // The data points have been on for a while, so the stream follows right away.
@@ -102,11 +115,53 @@ export function perform(root: HTMLElement, done: () => void) {
     }
     const unwatch = stage.watch(() => {
       start()
-      if (started && stage.status !== 'live') leave()
+      // The graphics card gave up in the middle. The intro goes on from the same moment without it.
+      if (started && !sketch && stage.status !== 'live') draw(time)
     })
     signal.addEventListener('abort', unwatch)
     start()
-    beforeLong(() => started)
+
+    let waited = 0
+    let last = performance.now()
+    const wait = () => {
+      if (signal.aborted || started) return
+      const now = performance.now()
+      if (document.visibilityState === 'visible') waited += Math.min(now - last, 250)
+      last = now
+      if (blinked && model && (stage.status === 'still' || waited > patience)) {
+        started = true
+        return draw(beats.stream - 0.1)
+      }
+      if (waited > limit || (stage.status === 'still' && lost)) return leave()
+      setTimeout(wait, 50)
+    }
+    wait()
+  }
+
+  /** Plays the rest of the intro on a plain canvas, for computers whose graphics card cannot. */
+  function draw(from: number) {
+    sketch = model && createSketch(root, model)
+    if (!sketch) return leave()
+    let t = from
+    let last = performance.now()
+    let held = 0
+    const step = (now: number) => {
+      if (signal.aborted) return
+      // After a hiccup, movement carries on where it was instead of skipping ahead.
+      const passed = Math.min(0.1, Math.max(0, now - last) / 1000)
+      last = now
+      const next = t + passed
+      if (next > beats.sunrise && t <= beats.sunrise && !sketch!.ready()) {
+        t = beats.sunrise
+        held += passed
+        if (held > 4) return leave()
+      } else t = next
+      if (html.dataset.intro !== 'land') sketch!.draw(t)
+      show(Math.min(t, beats.end))
+      if (t >= beats.end) finish()
+      else requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
   }
 
   function roll(film: HTMLVideoElement) {
@@ -122,7 +177,7 @@ export function perform(root: HTMLElement, done: () => void) {
     const timer = setInterval(() => {
       if (started()) return clearInterval(timer)
       if (document.visibilityState === 'visible') waited += 250
-      if (waited >= patience) leave()
+      if (waited >= 4000) leave()
     }, 250)
     signal.addEventListener('abort', () => clearInterval(timer))
   }
@@ -140,7 +195,7 @@ export function perform(root: HTMLElement, done: () => void) {
   /** Where a place on the trail is on the screen at this moment. */
   function spot(t: number, progress: number): Point {
     const rect = viewRect('home', size.width, size.height)
-    return project(trailAt(stage.trail()!, progress), introAt(t, cutFor('home', size.width, size.height), rect).pose, rect, size.width, size.height)
+    return project(trailAt((stage.trail() ?? model?.trail)!, progress), introAt(t, cutFor('home', size.width, size.height), rect, sketch ? 0 : 1).pose, rect, size.width, size.height)
   }
 
   /** Sets up camp for this size of screen: where each label goes, and where the name stands. */
@@ -174,10 +229,12 @@ export function perform(root: HTMLElement, done: () => void) {
       parts,
     }
     borrowed.push(...trips.map((trip) => trip.button), ...parts.map((part) => part.element))
+    sketch?.canvas.remove()
     html.dataset.intro = 'land'
   }
 
   function show(t: number) {
+    time = t
     if (html.dataset.intro === 'dots') html.dataset.intro = 'play'
     if (!landing && (root.clientWidth !== size.width || root.clientHeight !== size.height)) pitch()
     if (!landing && t >= beats.home) land()

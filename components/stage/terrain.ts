@@ -34,8 +34,14 @@ export function startTerrain() {
   started.model.catch(() => {})
 }
 
+/** The terrain of the intro, for drawing without a graphics card. */
+export const introTerrain = () => started?.model
+export const forgetTerrain = () => void (started = null)
+
 /** Unpacks the terrain and builds everything drawn on it, away from the main thread. */
 export function loadTerrain(src: string, signal: AbortSignal) {
+  // During the intro it stays, in case the graphics card gives up and the sketch needs it.
+  if (started?.src === src && document.documentElement.dataset.intro) return started.model
   const { model, worker } = started?.src === src ? started : build(src)
   started = null
   signal.addEventListener('abort', () => worker.terminate())

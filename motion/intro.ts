@@ -23,9 +23,10 @@ export const beats = {
 
 /**
  * The whole intro as one function of time. The home screen is its last frame, so there is no cut.
+ * `rise` is how far the camera leans back at sunrise. Over a still picture it cannot.
  * Fronts run from the right edge of the screen to the left, starting where the sun will rise.
  */
-export function introAt(t: number, cut: Cut, rect: DesignRect): { state: WorldState; pose: Pose } {
+export function introAt(t: number, cut: Cut, rect: DesignRect, rise = 1): { state: WorldState; pose: Pose } {
   const home = restingState('home', 'professional', cut)
   const { spread } = home
   const left = rect.x / 1600 - 0.02
@@ -54,7 +55,7 @@ export function introAt(t: number, cut: Cut, rect: DesignRect): { state: WorldSt
   const landing = part(t, beats.home, beats.landed, ease.scene)
   // The camera comes down from above the data to the foot of the mountain, and looks up at sunrise.
   const down = 1 - part(t, 0.6, 3.5, swing)
-  const lean = part(t, beats.sunrise, beats.home, swing) * (1 - landing)
+  const lean = part(t, beats.sunrise, beats.home, swing) * (1 - landing) * rise
   const [x, y, d] = poses.home.eye
   return {
     state: landing < 1 ? mixStates(mountain, home, landing) : home,
